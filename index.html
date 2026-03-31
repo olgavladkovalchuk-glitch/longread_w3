@@ -1,0 +1,1948 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Основы JS для работы с ИИ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+
+    body { background-color: #05050a; color: #d1d5db; font-family: ui-sans-serif, system-ui, sans-serif; }
+    ::selection { background-color: rgba(236, 72, 153, 0.3); }
+
+    /* Kill all scrollbars inside code and sandbox */
+    pre, .sandbox textarea, .sandbox-output { scrollbar-width: none; -ms-overflow-style: none; }
+    pre::-webkit-scrollbar, .sandbox textarea::-webkit-scrollbar, .sandbox-output::-webkit-scrollbar { display: none; }
+    /* Page-level scrollbar — subtle */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 3px; }
+
+    code:not(pre code) {
+      color: #22d3ee; background: rgba(34, 211, 238, 0.1);
+      padding: 0.1rem 0.35rem; border-radius: 0.25rem;
+      font-size: 0.875em; font-family: 'JetBrains Mono', monospace;
+    }
+    pre {
+      background: #05050a; border: 1px solid #1f2937; border-radius: 0.75rem;
+      padding: 1.25rem; overflow-x: auto; margin: 0.75rem 0;
+    }
+    pre code {
+      color: #d1d5db; background: transparent; padding: 0;
+      font-size: 0.85rem; font-family: 'JetBrains Mono', monospace;
+      line-height: 1.8;
+    }
+
+    /* Module block */
+    .module-block {
+      border: 1px solid rgba(34, 211, 238, 0.12);
+      border-radius: 1rem; overflow: hidden;
+      background: #0a0a10; margin: 2rem 0;
+    }
+    .module-header {
+      padding: 1.5rem 1.5rem 1.25rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      background: #0d0d14;
+    }
+    .module-num {
+      display: inline-block;
+      padding: 0.2rem 0.6rem; border-radius: 9999px;
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      background: rgba(34, 211, 238, 0.06);
+      color: #22d3ee; font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 0.6rem;
+    }
+    .module-body { padding: 1.5rem; }
+
+    /* Interactive Code Breakdown */
+    .code-breakdown {
+      margin: 0.75rem 0;
+    }
+    .code-breakdown pre {
+      margin-bottom: 0;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    .code-piece {
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      border-radius: 0.25rem;
+      padding: 0.05rem 0.2rem;
+      display: inline;
+    }
+    .code-piece:hover {
+      background: rgba(34, 211, 238, 0.1);
+    }
+    .code-piece.active {
+      background: rgba(34, 211, 238, 0.15);
+      box-shadow: inset 0 -2px 0 0 #22d3ee;
+    }
+    .explain-panel {
+      background: #0d0d14;
+      border: 1px solid #1f2937;
+      border-top: 2px solid rgba(34, 211, 238, 0.3);
+      border-radius: 0 0 0.75rem 0.75rem;
+      padding: 1rem 1.25rem;
+    }
+    .explain-item { display: none; }
+    .explain-code {
+      color: #22d3ee;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      margin-bottom: 0.35rem;
+      opacity: 0.8;
+    }
+    .explain-text {
+      color: #9ca3af;
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+
+    /* Key box (yellow) */
+    .key-box {
+      background: rgba(234, 179, 8, 0.05);
+      border: 1px solid rgba(234, 179, 8, 0.18);
+      border-radius: 0.6rem; padding: 0.75rem 1rem; margin: 0.75rem 0;
+    }
+    .key-box .label { color: #fbbf24; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; font-family: 'JetBrains Mono', monospace; margin-bottom: 0.25rem; }
+
+    /* Demo area */
+    .demo-area {
+      background: #0d0d14; border: 1px dashed rgba(34, 211, 238, 0.15);
+      border-radius: 0.75rem; padding: 1.25rem; margin: 0.75rem 0; text-align: center;
+    }
+    .demo-btn {
+      padding: 0.45rem 1rem; background: rgba(34, 211, 238, 0.12);
+      color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 0.4rem; cursor: pointer; transition: all 0.15s; font-size: 0.9rem;
+    }
+    .demo-btn:hover { background: rgba(34, 211, 238, 0.22); }
+
+    /* Sandbox — NO scroll, auto-height */
+    .sandbox {
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 0.75rem; overflow: hidden;
+      background: rgba(17, 24, 39, 0.25); margin: 0.75rem 0;
+    }
+    .sandbox-header {
+      background: #0a0a12; padding: 0.6rem 1rem;
+      border-bottom: 1px solid rgba(34, 211, 238, 0.15);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .sandbox-title {
+      color: #22d3ee; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .sandbox textarea {
+      width: 100%; background: #05050a; color: #e5e7eb;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+      line-height: 1.7; padding: 0.85rem 1rem; border: none;
+      resize: none; outline: none; overflow: hidden; tab-size: 2;
+      min-height: 80px;
+    }
+    .sandbox-output {
+      background: #050508; border-top: 1px solid #1f2937;
+      padding: 0.75rem 1rem; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; min-height: 50px; position: relative;
+      overflow: hidden;
+    }
+    .btn-run {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      padding: 0.3rem 0.75rem; background: rgba(34, 211, 238, 0.08);
+      color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 0.35rem; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem; text-transform: uppercase; cursor: pointer; transition: all 0.15s;
+    }
+    .btn-run:hover { background: rgba(34, 211, 238, 0.18); }
+    .btn-reset {
+      background: none; border: none; color: #6b7280;
+      cursor: pointer; padding: 0.3rem; transition: color 0.15s;
+    }
+    .btn-reset:hover { color: #ec4899; }
+    .status-badge {
+      display: none; position: absolute; bottom: 0.5rem; right: 0.5rem;
+      align-items: center; gap: 0.4rem; padding: 0.25rem 0.75rem;
+      border-radius: 9999px; font-size: 0.75rem; font-weight: 500;
+    }
+
+    /* Type cards */
+    .type-card {
+      background: #0d0d14;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 0.75rem;
+      padding: 1rem;
+      flex: 1;
+      min-width: 140px;
+    }
+    .type-card .type-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .type-card .type-name {
+      color: #22d3ee; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;
+    }
+    .type-card .type-label { color: #9ca3af; font-size: 0.75rem; }
+    .type-card .type-examples {
+      color: #67e8f9; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem; margin-top: 0.5rem;
+      background: rgba(34, 211, 238, 0.04);
+      border-radius: 0.35rem; padding: 0.35rem 0.5rem;
+      white-space: pre-wrap;
+    }
+
+    /* Trap / warning box */
+    .trap-box {
+      background: rgba(239, 68, 68, 0.05);
+      border: 1px solid rgba(239, 68, 68, 0.22);
+      border-radius: 0.6rem; padding: 0.75rem 1rem; margin: 0.75rem 0;
+    }
+    .trap-box .label { color: #f87171; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; font-family: 'JetBrains Mono', monospace; margin-bottom: 0.25rem; }
+
+    /* Warning card */
+    .warning-card {
+      background: rgba(234, 179, 8, 0.04);
+      border: 1px solid rgba(234, 179, 8, 0.22);
+      border-left: 3px solid rgba(234, 179, 8, 0.7);
+      border-radius: 0.6rem; padding: 0.85rem 1rem; margin: 0.75rem 0;
+    }
+    .warning-card .wc-title { color: #fbbf24; font-size: 0.85rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .warning-card .wc-body { color: #d1d5db; font-size: 0.82rem; line-height: 1.6; }
+    .warning-card code {
+      color: #22d3ee; background: rgba(34, 211, 238, 0.1);
+      padding: 0.1rem 0.3rem; border-radius: 0.2rem;
+      font-size: 0.8em; font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Matching exercise */
+    .match-zone {
+      background: #0d0d14; border: 2px dashed rgba(34, 211, 238, 0.2);
+      border-radius: 0.75rem; padding: 0.75rem; min-height: 60px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .match-zone.drag-over {
+      border-color: rgba(34, 211, 238, 0.5);
+      background: rgba(34, 211, 238, 0.04);
+    }
+    .match-chip {
+      display: inline-block; padding: 0.35rem 0.75rem;
+      background: rgba(34, 211, 238, 0.08); border: 1px solid rgba(34, 211, 238, 0.3);
+      border-radius: 0.4rem; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; color: #67e8f9; cursor: grab; user-select: none;
+      margin: 0.2rem; transition: all 0.15s;
+    }
+    .match-chip:active { cursor: grabbing; }
+    .match-chip.correct { border-color: rgba(34, 197, 94, 0.5); background: rgba(34, 197, 94, 0.1); color: #4ade80; }
+    .match-chip.wrong { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.1); color: #f87171; }
+    .match-type-label {
+      color: #22d3ee; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em;
+      margin-bottom: 0.4rem;
+    }
+
+    /* Checklist */
+    .checklist-item {
+      display: flex; align-items: flex-start; gap: 0.75rem;
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .checklist-item:last-child { border-bottom: none; }
+    .checklist-icon {
+      color: #22d3ee; flex-shrink: 0; margin-top: 0.1rem;
+    }
+
+
+    /* Solution toggle */
+    .btn-solution {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      padding: 0.3rem 0.75rem; background: none;
+      color: #6b7280; border: 1px solid rgba(107, 114, 128, 0.25);
+      border-radius: 0.35rem; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem; cursor: pointer; transition: all 0.15s;
+    }
+    .btn-solution:hover { color: #fbbf24; border-color: rgba(234, 179, 8, 0.35); }
+    .solution-panel {
+      display: none; background: rgba(234, 179, 8, 0.04);
+      border-top: 1px solid rgba(234, 179, 8, 0.15);
+      padding: 0.75rem 1rem;
+    }
+    .solution-panel.visible { display: block; }
+    .solution-panel pre {
+      margin: 0; border: none; background: transparent; padding: 0;
+    }
+    .solution-panel code {
+      color: #fbbf24 !important; background: transparent !important;
+      font-size: 0.82rem; padding: 0 !important;
+    }
+    .solution-label {
+      color: #fbbf24; font-size: 0.65rem; text-transform: uppercase;
+      letter-spacing: 0.05em; font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 0.4rem; opacity: 0.7;
+    }
+
+
+    /* Progressive reveal */
+    .module-block[data-module] { transition: opacity 0.4s ease, transform 0.4s ease; }
+    .module-block.module-hidden { display: none; }
+    .module-block.module-entering { opacity: 0; transform: translateY(20px); }
+    .btn-next {
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      width: 100%; padding: 0.85rem 1rem; margin-top: 1.25rem;
+      background: rgba(34, 211, 238, 0.06);
+      border: 1px solid rgba(34, 211, 238, 0.2);
+      border-radius: 0.6rem; cursor: pointer;
+      color: #67e8f9; font-size: 0.85rem; font-weight: 500;
+      transition: all 0.2s;
+    }
+    .btn-next:hover { background: rgba(34, 211, 238, 0.12); border-color: rgba(34, 211, 238, 0.35); }
+    .btn-next svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; }
+
+    /* Hint under code breakdowns */
+    .code-hint {
+      text-align: center;
+      color: #4b5563;
+      font-size: 0.72rem;
+      padding: 0.35rem 0;
+      margin-top: -0.15rem;
+      font-style: italic;
+    }
+    @media (max-width: 640px) {
+      .match-grid { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="min-h-screen bg-[#05050a] text-gray-300 font-sans">
+
+    <!-- HEADER -->
+    <header class="relative py-16 md:py-24 flex flex-col items-center justify-center overflow-hidden border-b border-cyan-500/20 px-4">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,255,255,0.03)_0%,transparent_100%)]"></div>
+      <div class="absolute top-0 left-1/4 w-[500px] h-[500px] bg-pink-500/5 rounded-full blur-[120px] pointer-events-none"></div>
+      <div class="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-cyan-500/5 rounded-full blur-[120px] pointer-events-none"></div>
+      <div class="relative z-10 max-w-2xl mx-auto text-center">
+        <h1 class="text-4xl md:text-6xl font-black mb-5 tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-pink-500">
+          ОСНОВЫ JAVASCRIPT
+        </h1>
+        <p class="text-base text-gray-400 max-w-xl mx-auto leading-relaxed">
+          Ты не учишься писать код. Ты учишься читать его — чтобы понимать, что сгенерировала нейросеть, где ошибка и что просить исправить.
+        </p>
+      </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 md:px-6 py-10 md:py-16 space-y-4">
+
+      <!-- ====== MODULE 0 ====== -->
+      <div class="module-block" data-module="0">
+        <div class="module-header">
+          <div class="module-num">0</div>
+          <h2 class="text-xl font-bold text-white">Где живёт JavaScript</h2>
+          <p class="text-gray-500 text-sm mt-1">HTML — каркас страницы. JS — логика. Одно без другого не работает.</p>
+        </div>
+        <div class="module-body space-y-4">
+          <p class="text-sm text-gray-400 leading-relaxed">HTML — это скелет страницы. Текст, картинки, кнопки — всё это HTML. Но HTML статичный — он не умеет реагировать на действия. Нажал кнопку — ничего не произойдёт. JavaScript добавляет логику: «когда нажали кнопку — сделай вот это». JS-код подключается к HTML через тег <code>&lt;script&gt;</code> или отдельный файл. Браузер читает HTML сверху вниз, находит скрипт и выполняет его.</p>
+
+          <div class="code-breakdown">
+            <pre><code><span class="code-piece active" data-explain="0">const</span> <span class="code-piece" data-explain="1">counter</span> = <span class="code-piece" data-explain="2">document</span>.<span class="code-piece" data-explain="3">getElementById</span>(<span class="code-piece" data-explain="4"><span class="text-green-400">'click-counter'</span></span>);
+<span class="code-piece" data-explain="0">const</span> <span class="code-piece" data-explain="5">btn</span> = <span class="code-piece" data-explain="2">document</span>.<span class="code-piece" data-explain="3">getElementById</span>(<span class="code-piece" data-explain="6"><span class="text-green-400">'click-btn'</span></span>);
+<span class="code-piece" data-explain="7">let</span> <span class="code-piece" data-explain="8">clicks</span> = <span class="code-piece" data-explain="9"><span class="text-yellow-300">0</span></span>;
+
+<span class="code-piece" data-explain="5">btn</span>.<span class="code-piece" data-explain="10">addEventListener</span>(<span class="code-piece" data-explain="11"><span class="text-green-400">'click'</span></span>, <span class="code-piece" data-explain="12">() =&gt; {</span>
+  <span class="code-piece" data-explain="8">clicks</span> = <span class="code-piece" data-explain="8">clicks</span> + <span class="code-piece" data-explain="13"><span class="text-yellow-300">1</span></span>;
+  <span class="code-piece" data-explain="1">counter</span>.<span class="code-piece" data-explain="14">textContent</span> = <span class="code-piece" data-explain="8">clicks</span>;
+<span class="code-piece" data-explain="12">}</span>);</code></pre>
+            <p class="code-hint">👆 кликай на элемент, чтобы узнать что он делает</p>
+            <div class="explain-panel">
+              <div class="explain-item" data-index="0">
+                <div class="explain-code">const</div>
+                <div class="explain-text">Ключевое слово — создаёт переменную, которую нельзя перезаписать. Один раз присвоил значение — и всё.</div>
+              </div>
+              <div class="explain-item" data-index="1">
+                <div class="explain-code">counter</div>
+                <div class="explain-text">Имя переменной. Хранит ссылку на HTML-элемент, в который будем записывать число кликов.</div>
+              </div>
+              <div class="explain-item" data-index="2">
+                <div class="explain-code">document</div>
+                <div class="explain-text">Объект текущей страницы. Через него JS обращается к HTML — ищет элементы, читает содержимое.</div>
+              </div>
+              <div class="explain-item" data-index="3">
+                <div class="explain-code">getElementById</div>
+                <div class="explain-text">Метод — ищет на странице элемент по его id. Нашёл — возвращает объект элемента. Не нашёл — вернёт null.</div>
+              </div>
+              <div class="explain-item" data-index="4">
+                <div class="explain-code">'click-counter'</div>
+                <div class="explain-text">Аргумент — id элемента, который ищем. В HTML у этого элемента написано id="click-counter".</div>
+              </div>
+              <div class="explain-item" data-index="5">
+                <div class="explain-code">btn</div>
+                <div class="explain-text">Имя переменной. Хранит ссылку на кнопку. Дальше на неё повесим обработчик клика.</div>
+              </div>
+              <div class="explain-item" data-index="6">
+                <div class="explain-code">'click-btn'</div>
+                <div class="explain-text">id кнопки в HTML. Именно этот элемент найдёт getElementById.</div>
+              </div>
+              <div class="explain-item" data-index="7">
+                <div class="explain-code">let</div>
+                <div class="explain-text">Ключевое слово — создаёт переменную, которую можно менять. Используй, когда значение будет обновляться.</div>
+              </div>
+              <div class="explain-item" data-index="8">
+                <div class="explain-code">clicks</div>
+                <div class="explain-text">Имя переменной-счётчика. Хранит текущее количество кликов. Начинает с нуля, растёт при каждом нажатии.</div>
+              </div>
+              <div class="explain-item" data-index="9">
+                <div class="explain-code">0</div>
+                <div class="explain-text">Начальное значение счётчика. Число, не строка — без кавычек.</div>
+              </div>
+              <div class="explain-item" data-index="10">
+                <div class="explain-code">addEventListener</div>
+                <div class="explain-text">Метод — добавляет реакцию на событие. Два аргумента: какое событие ждать и что делать, когда оно случится.</div>
+              </div>
+              <div class="explain-item" data-index="11">
+                <div class="explain-code">'click'</div>
+                <div class="explain-text">Тип события — клик мышкой. Есть и другие: 'input' (ввод текста), 'mouseover' (наведение), 'keydown' (нажатие клавиши).</div>
+              </div>
+              <div class="explain-item" data-index="12">
+                <div class="explain-code">() =&gt; { }</div>
+                <div class="explain-text">Стрелочная функция — набор команд, который выполнится при каждом клике. () — нет параметров, =&gt; — «делает», { } — тело функции.</div>
+              </div>
+              <div class="explain-item" data-index="13">
+                <div class="explain-code">1</div>
+                <div class="explain-text">Число, на которое увеличиваем счётчик. clicks + 1 берёт текущее значение и прибавляет единицу.</div>
+              </div>
+              <div class="explain-item" data-index="14">
+                <div class="explain-code">textContent</div>
+                <div class="explain-text">Свойство элемента — текст внутри него. Присваиваем новое значение — пользователь видит обновлённое число.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-area" id="demo-0">
+            <div class="text-4xl mb-3">🖱️</div>
+            <div class="text-base font-bold text-white mb-3">Кликов: <span class="text-cyan-400" id="demo0-count">0</span></div>
+            <button class="demo-btn" id="demo0-btn">Кликни</button>
+          </div>
+
+          
+          <p class="text-sm text-gray-400 leading-relaxed" style="margin-bottom:0.25rem;">Замени текст в <code>console.log</code> на «Привет, Капибара!» и нажми Run.</p>
+          <div class="sandbox" data-expected="Привет, Капибара!" data-validations='[{"regex":"console\\.log\\s*\\(\\s*[\"'"'"']Привет, Капибара![\"'"'"']\\s*\\)","errorMessage":"Выведите именно: Привет, Капибара!"}]' data-solution="console.log(&quot;Привет, Капибара!&quot;);">
+            <div class="sandbox-header">
+              <div class="sandbox-title">Задание: первый скрипт</div>
+              <div class="flex gap-2">
+                <button class="btn-solution solution-btn" title="Решение"><i data-lucide="lightbulb" class="w-3.5 h-3.5"></i></button>
+                <button class="btn-reset reset-btn" title="Сбросить"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></button>
+                <button class="btn-run run-btn"><i data-lucide="play" class="w-3 h-3"></i> Run</button>
+              </div>
+            </div>
+            <textarea>// Замените текст на "Привет, Капибара!"
+console.log("Привет, мир!");</textarea>
+            <div class="sandbox-output">
+              <div class="text-gray-600 text-xs mb-1 select-none border-b border-gray-800 pb-1 font-mono">вывод</div>
+              <div class="output"><span class="text-gray-700 italic text-xs">...</span></div>
+              <div class="status-badge"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== MODULE 1 ====== -->
+      <div class="module-block module-hidden" data-module="1">
+        <div class="module-header">
+          <div class="module-num">1</div>
+          <h2 class="text-xl font-bold text-white">Переменные</h2>
+          <p class="text-gray-500 text-sm mt-1">Хранят данные: имя, возраст, счёт. Без них программа ничего не запоминает.</p>
+        </div>
+        <div class="module-body space-y-4">
+          <p class="text-sm text-gray-400 leading-relaxed">Переменная — это коробка с надписью. Внутри лежат данные: число, текст, список. Надпись на коробке — имя переменной. По имени ты обращаешься к данным.</p>
+          <p class="text-sm text-gray-400 leading-relaxed">Два ключевых слова: <code>const</code> и <code>let</code>. <code>const</code> — коробка запечатана. Положил данные — больше не заменишь. <code>let</code> — коробка открыта. Данные можно заменить на другие.</p>
+          <p class="text-sm text-gray-400 leading-relaxed">Когда что использовать? По умолчанию пиши <code>const</code>. Если значение реально будет меняться (счётчик, состояние) — <code>let</code>.</p>
+
+          <div class="flex gap-3 flex-wrap">
+            <div class="type-card" style="flex:1;min-width:140px;">
+              <div class="type-icon">🔒</div>
+              <div class="type-name">const</div>
+              <div class="type-label">Константа. Присвоил — и всё.</div>
+              <div class="type-examples">const pi = 3.14
+const name = "Капи"</div>
+              <div class="type-label" style="margin-top:0.5rem;">Когда: имена, настройки, ID, конфиги</div>
+            </div>
+            <div class="type-card" style="flex:1;min-width:140px;">
+              <div class="type-icon">🔄</div>
+              <div class="type-name">let</div>
+              <div class="type-label">Переменная. Значение можно менять.</div>
+              <div class="type-examples">let score = 0
+score = score + 1</div>
+              <div class="type-label" style="margin-top:0.5rem;">Когда: счётчики, состояния, всё что обновляется</div>
+            </div>
+          </div>
+
+          <div class="code-breakdown">
+            <pre><code><span class="code-piece active" data-explain="0">const</span> <span class="code-piece" data-explain="1">name</span> = <span class="code-piece" data-explain="2"><span class="text-green-400">"Капи"</span></span>;     <span class="text-gray-600">// имя не изменится</span>
+<span class="code-piece" data-explain="3">let</span> <span class="code-piece" data-explain="4">age</span> = <span class="code-piece" data-explain="5"><span class="text-yellow-300">3</span></span>;              <span class="text-gray-600">// возраст растёт</span>
+
+<span class="code-piece" data-explain="4">age</span> = <span class="code-piece" data-explain="4">age</span> + <span class="code-piece" data-explain="6"><span class="text-yellow-300">1</span></span>;
+
+<span class="code-piece" data-explain="7">console</span>.<span class="code-piece" data-explain="8">log</span>(<span class="code-piece" data-explain="1">name</span>);  <span class="text-gray-600">// Капи</span>
+<span class="code-piece" data-explain="7">console</span>.<span class="code-piece" data-explain="8">log</span>(<span class="code-piece" data-explain="4">age</span>);   <span class="text-gray-600">// 4</span></code></pre>
+            <p class="code-hint">👆 кликай на элемент, чтобы узнать что он делает</p>
+            <div class="explain-panel">
+              <div class="explain-item" data-index="0">
+                <div class="explain-code">const</div>
+                <div class="explain-text">Создаёт переменную, которую нельзя перезаписать. Присвоил значение — всё, заменить на другое не получится.</div>
+              </div>
+              <div class="explain-item" data-index="1">
+                <div class="explain-code">name</div>
+                <div class="explain-text">Имя переменной. Хранит текст «Капи». Через const — значит имя не поменяется.</div>
+              </div>
+              <div class="explain-item" data-index="2">
+                <div class="explain-code">"Капи"</div>
+                <div class="explain-text">Строка — текст в кавычках. Двойные, одинарные — без разницы. Главное, чтобы открывающая и закрывающая совпадали.</div>
+              </div>
+              <div class="explain-item" data-index="3">
+                <div class="explain-code">let</div>
+                <div class="explain-text">Создаёт переменную, которую можно менять. Используй для всего, что обновляется: счётчики, возраст, статусы.</div>
+              </div>
+              <div class="explain-item" data-index="4">
+                <div class="explain-code">age</div>
+                <div class="explain-text">Имя переменной. Хранит число — возраст. Через let, потому что возраст будет расти.</div>
+              </div>
+              <div class="explain-item" data-index="5">
+                <div class="explain-code">3</div>
+                <div class="explain-text">Число. Без кавычек — значит тип number. Если бы было "3" в кавычках — это уже строка.</div>
+              </div>
+              <div class="explain-item" data-index="6">
+                <div class="explain-code">1</div>
+                <div class="explain-text">Число, которое прибавляем. age + 1 берёт текущее значение (3) и получает 4.</div>
+              </div>
+              <div class="explain-item" data-index="7">
+                <div class="explain-code">console</div>
+                <div class="explain-text">Встроенный объект — консоль разработчика. В ней видны ошибки и результаты вывода.</div>
+              </div>
+              <div class="explain-item" data-index="8">
+                <div class="explain-code">log</div>
+                <div class="explain-text">Метод console — выводит значение в консоль. То, что в скобках, появится в выводе.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-box">
+            <div class="label">правило</div>
+            <p class="text-gray-300 text-sm">По умолчанию пиши <code>const</code>. Если значение реально меняется — <code>let</code>.</p>
+          </div>
+
+          <div class="key-box">
+            <div class="label">camelCase — стиль именования</div>
+            <p class="text-gray-300 text-sm">В JS имена переменных и функций пишут слитно: первое слово с маленькой буквы, каждое следующее — с большой. <code>capybaraName</code>, <code>isHungry</code>, <code>getElementById</code>. Это называется camelCase — «горбатый регистр», потому что заглавные буквы торчат как горбы верблюда.</p>
+            <p class="text-gray-300 text-sm" style="margin-top:0.4rem;">Когда видишь длинное слово типа <code>addEventListener</code> — разбей на части: <code>add</code> + <code>Event</code> + <code>Listener</code> = «добавь слушатель событий». Так читаешь любой код.</p>
+          </div>
+
+          <div class="demo-area" id="demo-1">
+            <div class="bg-gray-900/50 border border-gray-800 p-4 rounded-lg inline-block text-left max-w-xs w-full">
+              <div class="text-2xl mb-1">🦫</div>
+              <h4 class="text-white font-bold" id="demo1-name">Капи <span class="text-gray-600 text-xs font-normal font-mono">// const</span></h4>
+              <p class="text-gray-400 text-sm">Возраст: <span class="text-cyan-400 font-bold" id="demo1-age">3</span> <span class="text-gray-600 text-xs font-mono">// let</span></p>
+              <div class="flex gap-2 mt-3 flex-wrap">
+                <button class="demo-btn text-sm" id="demo1-btn-age">+1 год</button>
+                <button class="demo-btn text-sm" id="demo1-btn-name" style="border-color: rgba(239,68,68,0.4); color:#f87171; background:rgba(239,68,68,0.08);">Переименовать</button>
+              </div>
+              <div id="demo1-error" style="display:none; margin-top:0.6rem; padding:0.45rem 0.65rem; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); border-radius:0.4rem; color:#f87171; font-size:0.78rem; font-family:'JetBrains Mono',monospace;">
+                ✕ Нельзя! const не перезаписывается
+              </div>
+            </div>
+          </div>
+
+          
+          <p class="text-sm text-gray-400 leading-relaxed" style="margin-bottom:0.25rem;">В коде ниже перепутаны <code>var</code>, <code>const</code> и <code>let</code>. Имя капибары не меняется — какое ключевое слово подойдёт? Количество мандаринок будет расти — какое?</p>
+          <div class="sandbox" data-expected="Капи съела 5 мандаринок" data-validations='[{"regex":"const\\s+capybaraName","errorMessage":"Имя — через const"},{"regex":"let\\s+mandarinsEaten","errorMessage":"Мандаринки — через let"},{"regex":"^(?!.*var).*","errorMessage":"Уберите var"}]' data-solution="const capybaraName = &quot;Капи&quot;;&#10;&#10;let mandarinsEaten = 5;&#10;&#10;console.log(capybaraName + &quot; съела &quot; + mandarinsEaten + &quot; мандаринок&quot;);">
+            <div class="sandbox-header">
+              <div class="sandbox-title">Задание: исправь ошибки</div>
+              <div class="flex gap-2">
+                <button class="btn-solution solution-btn" title="Решение"><i data-lucide="lightbulb" class="w-3.5 h-3.5"></i></button>
+                <button class="btn-reset reset-btn" title="Сбросить"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></button>
+                <button class="btn-run run-btn"><i data-lucide="play" class="w-3 h-3"></i> Run</button>
+              </div>
+            </div>
+            <textarea>// Имя не изменится — какое ключевое слово подойдёт?
+var capybaraName = "Капи";
+
+// Количество будет расти — какое?
+const mandarinsEaten = 5;
+
+console.log(capybaraName + " съела " + mandarinsEaten + " мандаринок");</textarea>
+            <div class="sandbox-output">
+              <div class="text-gray-600 text-xs mb-1 select-none border-b border-gray-800 pb-1 font-mono">вывод</div>
+              <div class="output"><span class="text-gray-700 italic text-xs">...</span></div>
+              <div class="status-badge"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== MODULE 1.5 ====== -->
+      <div class="module-block module-hidden" data-module="1.5">
+        <div class="module-header">
+          <div class="module-num">1.5</div>
+          <h2 class="text-xl font-bold text-white">Типы данных</h2>
+          <p class="text-gray-500 text-sm mt-1">Строка, число, true/false — JS различает типы. От типа зависит, что можно делать с данными.</p>
+        </div>
+        <div class="module-body space-y-4">
+          <p class="text-sm text-gray-400 leading-relaxed">У каждого значения есть тип. Тип определяет, что с этим значением можно делать.</p>
+          <p class="text-sm text-gray-400 leading-relaxed"><code>"Капи"</code> — это строка (string). Текст в кавычках. Можно склеивать строки, искать символы, считать длину.</p>
+          <p class="text-sm text-gray-400 leading-relaxed">3 — это число (number). Целые и дробные. Можно складывать, вычитать, сравнивать.</p>
+          <p class="text-sm text-gray-400 leading-relaxed"><code>true</code> / <code>false</code> — это boolean. Логический тип. Всего два значения: да или нет. Используется в условиях: если true — делаем одно, если false — другое.</p>
+          <p class="text-sm text-gray-400 leading-relaxed">Важно: <code>"3"</code> (в кавычках) — это строка, а не число. Кавычки превращают что угодно в текст. <code>typeof</code> покажет тип любого значения.</p>
+
+          <div class="flex gap-3 flex-wrap">
+            <div class="type-card">
+              <div class="type-icon">📝</div>
+              <div class="type-name">string</div>
+              <div class="type-label">Текст в кавычках.</div>
+              <div class="type-examples">"Капи"
+'привет'
+`шаблон ${x}`</div>
+              <div class="type-label" style="margin-top:0.5rem;">Можно: склеить, найти длину, вставить переменную</div>
+            </div>
+            <div class="type-card">
+              <div class="type-icon">🔢</div>
+              <div class="type-name">number</div>
+              <div class="type-label">Целые и дробные.</div>
+              <div class="type-examples">42
+3.14
+-7</div>
+              <div class="type-label" style="margin-top:0.5rem;">Можно: складывать, вычитать, сравнивать</div>
+            </div>
+            <div class="type-card">
+              <div class="type-icon">✅</div>
+              <div class="type-name">boolean</div>
+              <div class="type-label">true или false. Вкл/выкл, да/нет.</div>
+              <div class="type-examples">true
+false</div>
+              <div class="type-label" style="margin-top:0.5rem;">Результат сравнения: 5 &gt; 3 → true</div>
+            </div>
+          </div>
+
+          <div class="code-breakdown">
+            <pre><code><span class="code-piece active" data-explain="0">const</span> <span class="code-piece" data-explain="1">name</span> = <span class="code-piece" data-explain="2"><span class="text-green-400">"Капи"</span></span>;         <span class="text-gray-600">// строка</span>
+<span class="code-piece" data-explain="0">const</span> <span class="code-piece" data-explain="3">age</span> = <span class="code-piece" data-explain="4"><span class="text-yellow-300">3</span></span>;              <span class="text-gray-600">// число</span>
+<span class="code-piece" data-explain="0">const</span> <span class="code-piece" data-explain="5">isHungry</span> = <span class="code-piece" data-explain="6"><span class="text-yellow-300">true</span></span>;      <span class="text-gray-600">// boolean</span>
+
+<span class="code-piece" data-explain="7">typeof</span> <span class="code-piece" data-explain="1">name</span>     <span class="text-gray-600">// "string"</span>
+<span class="code-piece" data-explain="7">typeof</span> <span class="code-piece" data-explain="3">age</span>      <span class="text-gray-600">// "number"</span>
+<span class="code-piece" data-explain="7">typeof</span> <span class="code-piece" data-explain="5">isHungry</span> <span class="text-gray-600">// "boolean"</span></code></pre>
+            <p class="code-hint">👆 кликай на элемент, чтобы узнать что он делает</p>
+            <div class="explain-panel">
+              <div class="explain-item" data-index="0">
+                <div class="explain-code">const</div>
+                <div class="explain-text">Создаёт переменную, которую нельзя перезаписать. Все три значения здесь не меняются — поэтому const.</div>
+              </div>
+              <div class="explain-item" data-index="1">
+                <div class="explain-code">name</div>
+                <div class="explain-text">Имя переменной. Хранит строку «Капи». typeof покажет "string".</div>
+              </div>
+              <div class="explain-item" data-index="2">
+                <div class="explain-code">"Капи"</div>
+                <div class="explain-text">Строка — текст в кавычках. Тип: string. Можно склеивать, искать длину, вставлять в шаблон.</div>
+              </div>
+              <div class="explain-item" data-index="3">
+                <div class="explain-code">age</div>
+                <div class="explain-text">Имя переменной. Хранит число 3. typeof покажет "number".</div>
+              </div>
+              <div class="explain-item" data-index="4">
+                <div class="explain-code">3</div>
+                <div class="explain-text">Число без кавычек — тип number. Если написать "3" в кавычках — будет строка, не число.</div>
+              </div>
+              <div class="explain-item" data-index="5">
+                <div class="explain-code">isHungry</div>
+                <div class="explain-text">Имя переменной. Стиль camelCase: is + Hungry. Хранит boolean-значение true.</div>
+              </div>
+              <div class="explain-item" data-index="6">
+                <div class="explain-code">true</div>
+                <div class="explain-text">Boolean — логический тип. Только два значения: true (да) и false (нет). Без кавычек — иначе станет строкой.</div>
+              </div>
+              <div class="explain-item" data-index="7">
+                <div class="explain-code">typeof</div>
+                <div class="explain-text">Оператор — показывает тип значения. Пишется перед переменной, возвращает строку: "string", "number", "boolean".</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="trap-box">
+            <div class="label">ловушка</div>
+            <p class="text-gray-300 text-sm"><code>"5" + 3</code> = <code>"53"</code>, а не <code>8</code>. Строка + число = склейка. Число + число = математика.</p>
+          </div>
+
+          <!-- Matching Exercise -->
+          <div class="demo-area" id="match-exercise" style="text-align:left;">
+            <h4 class="text-white font-bold text-sm mb-3">🧩 Перетащи значения в правильный тип</h4>
+            <div id="match-source" class="flex flex-wrap gap-2 mb-4 p-3 rounded-lg" style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); min-height:44px;">
+              <div class="match-chip" draggable="true" data-type="string" data-value='"Капи"'>"Капи"</div>
+              <div class="match-chip" draggable="true" data-type="number" data-value="42">42</div>
+              <div class="match-chip" draggable="true" data-type="boolean" data-value="true">true</div>
+              <div class="match-chip" draggable="true" data-type="string" data-value='"привет"'>"привет"</div>
+              <div class="match-chip" draggable="true" data-type="number" data-value="3.14">3.14</div>
+              <div class="match-chip" draggable="true" data-type="boolean" data-value="false">false</div>
+            </div>
+            <div class="match-grid grid grid-cols-3 gap-3" style="grid-template-columns: repeat(3, 1fr);">
+              <div>
+                <div class="match-type-label">string</div>
+                <div class="match-zone" data-accepts="string"></div>
+              </div>
+              <div>
+                <div class="match-type-label">number</div>
+                <div class="match-zone" data-accepts="number"></div>
+              </div>
+              <div>
+                <div class="match-type-label">boolean</div>
+                <div class="match-zone" data-accepts="boolean"></div>
+              </div>
+            </div>
+            <div class="flex gap-2 mt-4">
+              <button class="demo-btn text-sm" id="match-check">Проверить</button>
+              <button class="demo-btn text-sm" id="match-reset" style="border-color:rgba(236,72,153,0.35);color:#f472b6;background:rgba(236,72,153,0.08);">Сбросить</button>
+            </div>
+            <div id="match-result" class="mt-3 text-sm" style="display:none;"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ====== MODULE 2 ====== -->
+      <div class="module-block module-hidden" data-module="2">
+        <div class="module-header">
+          <div class="module-num">2</div>
+          <h2 class="text-xl font-bold text-white">Шаблонные строки</h2>
+          <p class="text-gray-500 text-sm mt-1">Способ вставлять переменные прямо в текст без склейки через +.</p>
+        </div>
+        <div class="module-body space-y-4">
+          <p class="text-sm text-gray-400 leading-relaxed">Когда нужно вставить переменную в текст, есть два способа. Старый: склейка через +. Неудобно — легко потерять пробел или кавычку. Новый: обратные кавычки <code>`</code> и <code>${переменная}</code> внутри. Читается как обычное предложение. ИИ генерирует так почти всегда.</p>
+          <p class="text-sm text-gray-400 leading-relaxed">Обратные кавычки — это не одинарные и не двойные. На клавиатуре — левый верхний угол, клавиша с тильдой <code>~</code> (на русской раскладке там Ё). Только в обратных кавычках работает <code>${}</code>.</p>
+
+          <div class="code-breakdown">
+            <pre><code><span class="code-piece active" data-explain="0">const</span> <span class="code-piece" data-explain="1">name</span> = <span class="code-piece" data-explain="2"><span class="text-green-400">"Капибара"</span></span>;
+<span class="code-piece" data-explain="3">let</span> <span class="code-piece" data-explain="4">score</span> = <span class="code-piece" data-explain="5"><span class="text-yellow-300">100</span></span>;
+
+<span class="text-gray-600">// старый способ — склейка через +</span>
+<span class="code-piece" data-explain="6">console</span>.<span class="code-piece" data-explain="7">log</span>(<span class="code-piece" data-explain="8"><span class="text-green-400">"Игрок "</span> + name + <span class="text-green-400">" набрал "</span> + score</span>);
+
+<span class="text-gray-600">// новый — шаблонная строка</span>
+<span class="code-piece" data-explain="6">console</span>.<span class="code-piece" data-explain="7">log</span>(<span class="code-piece" data-explain="9"><span class="text-green-400">`Игрок <span class="code-piece" data-explain="10">${name}</span> набрал <span class="code-piece" data-explain="11">${score}</span> очков`</span></span>);</code></pre>
+            <p class="code-hint">👆 кликай на элемент, чтобы узнать что он делает</p>
+            <div class="explain-panel">
+              <div class="explain-item" data-index="0">
+                <div class="explain-code">const</div>
+                <div class="explain-text">Создаёт неизменяемую переменную. Имя игрока не поменяется — поэтому const.</div>
+              </div>
+              <div class="explain-item" data-index="1">
+                <div class="explain-code">name</div>
+                <div class="explain-text">Имя переменной. Хранит строку «Капибара».</div>
+              </div>
+              <div class="explain-item" data-index="2">
+                <div class="explain-code">"Капибара"</div>
+                <div class="explain-text">Строка в двойных кавычках. Обычный текст.</div>
+              </div>
+              <div class="explain-item" data-index="3">
+                <div class="explain-code">let</div>
+                <div class="explain-text">Создаёт изменяемую переменную. Счёт будет расти — поэтому let.</div>
+              </div>
+              <div class="explain-item" data-index="4">
+                <div class="explain-code">score</div>
+                <div class="explain-text">Имя переменной. Хранит число — очки игрока.</div>
+              </div>
+              <div class="explain-item" data-index="5">
+                <div class="explain-code">100</div>
+                <div class="explain-text">Начальное количество очков. Число без кавычек — тип number.</div>
+              </div>
+              <div class="explain-item" data-index="6">
+                <div class="explain-code">console</div>
+                <div class="explain-text">Объект консоли разработчика. Через него выводим результаты.</div>
+              </div>
+              <div class="explain-item" data-index="7">
+                <div class="explain-code">log</div>
+                <div class="explain-text">Метод — выводит то, что в скобках, в консоль.</div>
+              </div>
+              <div class="explain-item" data-index="8">
+                <div class="explain-code">"Игрок " + name + " набрал " + score</div>
+                <div class="explain-text">Старый способ — склейка через +. Каждый кусок отдельно, пробелы внутри кавычек. Легко ошибиться.</div>
+              </div>
+              <div class="explain-item" data-index="9">
+                <div class="explain-code">` ` (обратные кавычки)</div>
+                <div class="explain-text">Обратные кавычки включают режим шаблона. Внутри можно вставлять переменные через ${}. Клавиша ~ / Ё.</div>
+              </div>
+              <div class="explain-item" data-index="10">
+                <div class="explain-code">${name}</div>
+                <div class="explain-text">Вставка переменной. JS заменит ${name} на значение — «Капибара». Работает только в обратных кавычках.</div>
+              </div>
+              <div class="explain-item" data-index="11">
+                <div class="explain-code">${score}</div>
+                <div class="explain-text">Ещё одна вставка. ${score} заменится на 100. Можно вставлять сколько угодно переменных.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-area" id="demo-2">
+            <div class="text-3xl mb-2">🎮</div>
+            <div class="text-white font-bold text-sm" id="demo2-result">Игрок Капибара набрал 100 очков</div>
+            <button class="demo-btn text-sm mt-3" id="demo2-btn">+50 очков</button>
+          </div>
+
+          
+          <p class="text-sm text-gray-400 leading-relaxed" style="margin-bottom:0.25rem;">Перепиши склейку через <code>+</code> на шаблонную строку с обратными кавычками <code>`</code> и <code>${}</code>.</p>
+          <div class="sandbox" data-expected="У Капи 5 яблок" data-validations='[{"regex":"`У \\$\\{name\\} \\$\\{apples\\} яблок`","errorMessage":"Используйте шаблонную строку: `У ${name} ${apples} яблок`"}]' data-solution="const name = &quot;Капи&quot;;&#10;const apples = 5;&#10;&#10;const message = `У ${name} ${apples} яблок`;&#10;&#10;console.log(message);">
+            <div class="sandbox-header">
+              <div class="sandbox-title">Задание: перепиши на шаблонную строку</div>
+              <div class="flex gap-2">
+                <button class="btn-solution solution-btn" title="Решение"><i data-lucide="lightbulb" class="w-3.5 h-3.5"></i></button>
+                <button class="btn-reset reset-btn" title="Сбросить"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></button>
+                <button class="btn-run run-btn"><i data-lucide="play" class="w-3 h-3"></i> Run</button>
+              </div>
+            </div>
+            <textarea>const name = "Капи";
+const apples = 5;
+
+// Перепиши через обратные кавычки ` и ${}
+const message = "У " + name + " " + apples + " яблок";
+
+console.log(message);</textarea>
+            <div class="sandbox-output">
+              <div class="text-gray-600 text-xs mb-1 select-none border-b border-gray-800 pb-1 font-mono">вывод</div>
+              <div class="output"><span class="text-gray-700 italic text-xs">...</span></div>
+              <div class="status-badge"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== MODULE 3 ====== -->
+      <div class="module-block module-hidden" data-module="3">
+        <div class="module-header">
+          <div class="module-num">3</div>
+          <h2 class="text-xl font-bold text-white">Функции</h2>
+          <p class="text-gray-500 text-sm mt-1">Набор команд с именем. Один раз написал — вызываешь сколько угодно раз с разными данными.</p>
+        </div>
+        <div class="module-body space-y-4">
+          <p class="text-sm text-gray-400 leading-relaxed">Представь рецепт. Записал один раз «сварить борщ» — и каждый раз готовишь по нему, не вспоминая шаги заново. Функция работает так же: набор команд под одним именем. Вызвал по имени — команды выполнились.</p>
+          <p class="text-sm text-gray-400 leading-relaxed">У функции бывают параметры — пустые слоты для данных. Вызываешь функцию и передаёшь конкретные значения. Функция работает с ними и может вернуть результат через <code>return</code>.</p>
+          <p class="text-sm text-gray-400 leading-relaxed">Стрелочная запись: <code>const feed = (food) =&gt; { ... }</code> — то же самое, что <code>function feed(food) { ... }</code>, но короче. ИИ часто пишет именно так. <code>=&gt;</code> читается как «делает».</p>
+
+          <div class="code-breakdown">
+            <pre><code><span class="code-piece active" data-explain="0">function</span> <span class="code-piece" data-explain="1"><span class="text-blue-300">feedCapybara</span></span>(<span class="code-piece" data-explain="2">food</span>, <span class="code-piece" data-explain="3">calories</span>) {
+  <span class="code-piece" data-explain="4">console</span>.<span class="code-piece" data-explain="5">log</span>(<span class="code-piece" data-explain="6"><span class="text-green-400">`Капибара съела ${food}`</span></span>);
+  <span class="code-piece" data-explain="7">return</span> <span class="code-piece" data-explain="3">calories</span>;
+}
+
+<span class="code-piece" data-explain="8">feedCapybara</span>(<span class="code-piece" data-explain="9"><span class="text-green-400">"Траву"</span></span>, <span class="code-piece" data-explain="10"><span class="text-yellow-300">1</span></span>);   <span class="text-gray-600">// Капибара съела Траву</span>
+<span class="code-piece" data-explain="8">feedCapybara</span>(<span class="code-piece" data-explain="11"><span class="text-green-400">"Арбуз"</span></span>, <span class="code-piece" data-explain="12"><span class="text-yellow-300">5</span></span>);  <span class="text-gray-600">// Капибара съела Арбуз</span></code></pre>
+            <p class="code-hint">👆 кликай на элемент, чтобы узнать что он делает</p>
+            <div class="explain-panel">
+              <div class="explain-item" data-index="0">
+                <div class="explain-code">function</div>
+                <div class="explain-text">Ключевое слово — создаёт функцию. Функция — набор команд с именем. Один раз написал — вызываешь сколько угодно.</div>
+              </div>
+              <div class="explain-item" data-index="1">
+                <div class="explain-code">feedCapybara</div>
+                <div class="explain-text">Имя функции. camelCase: feed + Capybara = «покорми капибару». По имени функцию вызывают.</div>
+              </div>
+              <div class="explain-item" data-index="2">
+                <div class="explain-code">food</div>
+                <div class="explain-text">Параметр — пустой слот для данных. При вызове сюда попадёт конкретное значение: "Траву", "Арбуз".</div>
+              </div>
+              <div class="explain-item" data-index="3">
+                <div class="explain-code">calories</div>
+                <div class="explain-text">Второй параметр. Хранит количество калорий. Это значение функция вернёт через return.</div>
+              </div>
+              <div class="explain-item" data-index="4">
+                <div class="explain-code">console</div>
+                <div class="explain-text">Объект консоли. Здесь используется внутри функции — вывод произойдёт при каждом вызове.</div>
+              </div>
+              <div class="explain-item" data-index="5">
+                <div class="explain-code">log</div>
+                <div class="explain-text">Метод — выводит значение в консоль.</div>
+              </div>
+              <div class="explain-item" data-index="6">
+                <div class="explain-code">`Капибара съела ${food}`</div>
+                <div class="explain-text">Шаблонная строка. ${food} заменится на значение параметра. При вызове с "Траву" получится «Капибара съела Траву».</div>
+              </div>
+              <div class="explain-item" data-index="7">
+                <div class="explain-code">return</div>
+                <div class="explain-text">Возвращает результат наружу. Код после return не выполняется. Без return функция вернёт undefined.</div>
+              </div>
+              <div class="explain-item" data-index="8">
+                <div class="explain-code">feedCapybara(...)</div>
+                <div class="explain-text">Вызов функции — имя + скобки с аргументами. Команды внутри функции выполнятся с этими данными.</div>
+              </div>
+              <div class="explain-item" data-index="9">
+                <div class="explain-code">"Траву"</div>
+                <div class="explain-text">Первый аргумент — попадёт в параметр food. Капибара съест именно это.</div>
+              </div>
+              <div class="explain-item" data-index="10">
+                <div class="explain-code">1</div>
+                <div class="explain-text">Второй аргумент — попадёт в параметр calories. Трава — 1 калория.</div>
+              </div>
+              <div class="explain-item" data-index="11">
+                <div class="explain-code">"Арбуз"</div>
+                <div class="explain-text">Другой аргумент при втором вызове. Та же функция — другие данные.</div>
+              </div>
+              <div class="explain-item" data-index="12">
+                <div class="explain-code">5</div>
+                <div class="explain-text">Арбуз — 5 калорий. return вернёт это число наружу.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-box">
+            <div class="label">стрелочная запись</div>
+            <p class="text-gray-300 text-sm">ИИ часто пишет <code>const feed = (food) =&gt; { ... }</code>. Это то же самое, что <code>function feed(food) { ... }</code>, только короче. <code>=&gt;</code> читается как «делает».</p>
+          </div>
+
+          <div class="demo-area" id="demo-3">
+            <div class="text-3xl mb-2">🦫</div>
+            <p class="text-white font-bold text-sm mb-1">Вес: <span id="demo3-weight" class="text-cyan-400">45</span> кг</p>
+            <div class="flex gap-2 justify-center mt-3">
+              <button class="demo-btn text-sm" id="demo3-grass">🌿 Трава (+1)</button>
+              <button class="demo-btn text-sm" id="demo3-watermelon" style="border-color:rgba(236,72,153,0.35);color:#f472b6;background:rgba(236,72,153,0.08);">🍉 Арбуз (+5)</button>
+            </div>
+          </div>
+
+          
+          <p class="text-sm text-gray-400 leading-relaxed" style="margin-bottom:0.25rem;">Перепиши обычную функцию на стрелочную запись: <code>const имя = (параметр) =&gt; { }</code>.</p>
+          <div class="sandbox" data-expected="Нужно арбузов: 10" data-validations='[{"regex":"const\\s+calculateFood\\s*=\\s*\\(\\s*capybarasCount\\s*\\)\\s*=>","errorMessage":"Перепишите на стрелочную: const calculateFood = (capybarasCount) => { ... }"}]' data-solution="const calculateFood = (capybarasCount) =&gt; {&#10;  return capybarasCount * 2;&#10;};&#10;&#10;console.log(&quot;Нужно арбузов:&quot;, calculateFood(5));">
+            <div class="sandbox-header">
+              <div class="sandbox-title">Задание: перепиши на стрелочную</div>
+              <div class="flex gap-2">
+                <button class="btn-solution solution-btn" title="Решение"><i data-lucide="lightbulb" class="w-3.5 h-3.5"></i></button>
+                <button class="btn-reset reset-btn" title="Сбросить"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></button>
+                <button class="btn-run run-btn"><i data-lucide="play" class="w-3 h-3"></i> Run</button>
+              </div>
+            </div>
+            <textarea>// Перепиши на: const calculateFood = (capybarasCount) => { }
+function calculateFood(capybarasCount) {
+  return capybarasCount * 2;
+}
+
+console.log("Нужно арбузов:", calculateFood(5));</textarea>
+            <div class="sandbox-output">
+              <div class="text-gray-600 text-xs mb-1 select-none border-b border-gray-800 pb-1 font-mono">вывод</div>
+              <div class="output"><span class="text-gray-700 italic text-xs">...</span></div>
+              <div class="status-badge"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== MODULE 4 ====== -->
+      <div class="module-block module-hidden" data-module="4">
+        <div class="module-header">
+          <div class="module-num">4</div>
+          <h2 class="text-xl font-bold text-white">Массивы</h2>
+          <p class="text-gray-500 text-sm mt-1">Пронумерованный список значений. Нумерация с нуля.</p>
+        </div>
+        <div class="module-body space-y-4">
+          <p class="text-sm text-gray-400 leading-relaxed">Массив — это пронумерованный список. Как полка с ячейками: в каждой ячейке лежит что-то, и у каждой есть номер.</p>
+          <p class="text-sm text-gray-400 leading-relaxed">Нумерация начинается с нуля, не с единицы. Первый элемент — <code>[0]</code>, второй — <code>[1]</code>. Это правило, к нему привыкаешь.</p>
+          <p class="text-sm text-gray-400 leading-relaxed">Зачем массивы? Хранить списки: товары в корзине, сообщения в чате, пользователей в таблице. Без массивов пришлось бы создавать отдельную переменную для каждого элемента.</p>
+
+          <div class="code-breakdown">
+            <pre><code><span class="code-piece active" data-explain="0">let</span> <span class="code-piece" data-explain="1">backpack</span> = <span class="code-piece" data-explain="2">[<span class="text-green-400">"Мандаринка"</span>, <span class="text-green-400">"Яблоко"</span>]</span>;
+
+<span class="code-piece" data-explain="1">backpack</span>.<span class="code-piece" data-explain="3">push</span>(<span class="code-piece" data-explain="4"><span class="text-green-400">"Трава"</span></span>);       <span class="text-gray-600">// добавить в конец</span>
+<span class="code-piece" data-explain="5">console</span>.<span class="code-piece" data-explain="6">log</span>(<span class="code-piece" data-explain="7">backpack[<span class="text-yellow-300">0</span>]</span>);     <span class="text-gray-600">// Мандаринка</span>
+<span class="code-piece" data-explain="5">console</span>.<span class="code-piece" data-explain="6">log</span>(<span class="code-piece" data-explain="1">backpack</span>.<span class="code-piece" data-explain="8">length</span>); <span class="text-gray-600">// 3</span>
+<span class="code-piece" data-explain="1">backpack</span>.<span class="code-piece" data-explain="9">pop</span>();               <span class="text-gray-600">// убрать последний</span></code></pre>
+            <p class="code-hint">👆 кликай на элемент, чтобы узнать что он делает</p>
+            <div class="explain-panel">
+              <div class="explain-item" data-index="0">
+                <div class="explain-code">let</div>
+                <div class="explain-text">Создаёт изменяемую переменную. let — потому что содержимое рюкзака будет меняться.</div>
+              </div>
+              <div class="explain-item" data-index="1">
+                <div class="explain-code">backpack</div>
+                <div class="explain-text">Имя переменной — «рюкзак». Хранит массив (список) предметов.</div>
+              </div>
+              <div class="explain-item" data-index="2">
+                <div class="explain-code">["Мандаринка", "Яблоко"]</div>
+                <div class="explain-text">Квадратные скобки создают массив. Элементы через запятую. Индекс 0 — «Мандаринка», индекс 1 — «Яблоко».</div>
+              </div>
+              <div class="explain-item" data-index="3">
+                <div class="explain-code">push</div>
+                <div class="explain-text">Метод массива — добавляет элемент в конец списка. После push в backpack три предмета.</div>
+              </div>
+              <div class="explain-item" data-index="4">
+                <div class="explain-code">"Трава"</div>
+                <div class="explain-text">Аргумент — что добавить. Строка «Трава» станет третьим элементом массива.</div>
+              </div>
+              <div class="explain-item" data-index="5">
+                <div class="explain-code">console</div>
+                <div class="explain-text">Объект консоли разработчика.</div>
+              </div>
+              <div class="explain-item" data-index="6">
+                <div class="explain-code">log</div>
+                <div class="explain-text">Метод — выводит значение в консоль.</div>
+              </div>
+              <div class="explain-item" data-index="7">
+                <div class="explain-code">backpack[0]</div>
+                <div class="explain-text">Обращение по индексу. [0] — первый элемент. Нумерация с нуля. Вернёт «Мандаринка».</div>
+              </div>
+              <div class="explain-item" data-index="8">
+                <div class="explain-code">length</div>
+                <div class="explain-text">Свойство массива — количество элементов. Это свойство, не метод — без скобок.</div>
+              </div>
+              <div class="explain-item" data-index="9">
+                <div class="explain-code">pop</div>
+                <div class="explain-text">Метод массива — убирает последний элемент и возвращает его. Массив стал короче на один.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-area" id="demo-4">
+            <div class="text-2xl mb-2">🎒</div>
+            <div id="demo4-items" class="flex flex-wrap gap-1.5 justify-center mb-3 min-h-[2rem]">
+              <span class="px-2 py-0.5 bg-cyan-500/10 border border-cyan-500/25 rounded-full text-cyan-300 text-xs">🍊 Мандаринка</span>
+            </div>
+            <p class="text-gray-500 text-xs mb-2">Предметов: <span class="text-cyan-400 font-bold" id="demo4-count">1</span></p>
+            <div class="flex gap-2 justify-center flex-wrap">
+              <button class="demo-btn text-xs" id="demo4-mandarin">+ Мандаринка</button>
+              <button class="demo-btn text-xs" id="demo4-apple" style="border-color:rgba(234,179,8,0.35);color:#fbbf24;background:rgba(234,179,8,0.08);">+ Яблоко</button>
+              <button class="demo-btn text-xs" id="demo4-clear" style="border-color:rgba(236,72,153,0.35);color:#f472b6;background:rgba(236,72,153,0.08);">Очистить</button>
+            </div>
+          </div>
+
+          
+          <p class="text-sm text-gray-400 leading-relaxed" style="margin-bottom:0.25rem;">Добавь в массив <code>"Вкусная трава"</code> через <code>.push()</code>, затем выведи длину массива через <code>.length</code>.</p>
+          <div class="sandbox" data-expected="Предметов в рюкзаке: 3" data-validations='[{"regex":"inventory\\.push\\s*\\(\\s*['"'"'\"']Вкусная трава['"'"'\"']\\s*\\)","errorMessage":"Добавьте '"'"'Вкусная трава'"'"' через .push()"},{"regex":"inventory\\.length","errorMessage":"Используйте inventory.length"}]' data-solution="const inventory = [&quot;Мандаринка&quot;, &quot;Яблоко&quot;];&#10;&#10;inventory.push(&quot;Вкусная трава&quot;);&#10;&#10;console.log(&quot;Предметов в рюкзаке:&quot;, inventory.length);">
+            <div class="sandbox-header">
+              <div class="sandbox-title">Задание: рюкзак</div>
+              <div class="flex gap-2">
+                <button class="btn-solution solution-btn" title="Решение"><i data-lucide="lightbulb" class="w-3.5 h-3.5"></i></button>
+                <button class="btn-reset reset-btn" title="Сбросить"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></button>
+                <button class="btn-run run-btn"><i data-lucide="play" class="w-3 h-3"></i> Run</button>
+              </div>
+            </div>
+            <textarea>const inventory = ["Мандаринка", "Яблоко"];
+
+// 1. Добавьте "Вкусная трава" через .push()
+
+
+// 2. Выведите длину
+console.log("Предметов в рюкзаке:", );</textarea>
+            <div class="sandbox-output">
+              <div class="text-gray-600 text-xs mb-1 select-none border-b border-gray-800 pb-1 font-mono">вывод</div>
+              <div class="output"><span class="text-gray-700 italic text-xs">...</span></div>
+              <div class="status-badge"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== MODULE 5 ====== -->
+      <div class="module-block module-hidden" data-module="5">
+        <div class="module-header">
+          <div class="module-num">5</div>
+          <h2 class="text-xl font-bold text-white">Объекты</h2>
+          <p class="text-gray-500 text-sm mt-1">Набор свойств с именами. Как карточка персонажа: имя, роль, статус.</p>
+        </div>
+        <div class="module-body space-y-4">
+          <p class="text-sm text-gray-400 leading-relaxed">Объект — набор свойств с именами. Если массив — это полка с номерами, то объект — это анкета: имя, возраст, роль. У каждого свойства есть ключ (имя) и значение.</p>
+          <p class="text-sm text-gray-400 leading-relaxed">Обращаешься через точку: <code>capybara.name</code> — «у объекта capybara возьми свойство name».</p>
+          <p class="text-sm text-gray-400 leading-relaxed">Важный нюанс: <code>const</code> защищает переменную, не содержимое. <code>const capybara = {...}</code> значит, что capybara нельзя заменить на другой объект. Но свойства внутри менять можно. Коробка приклеена к полке, но вещи внутри перекладываются.</p>
+
+          <div class="code-breakdown">
+            <pre><code><span class="code-piece active" data-explain="0">const</span> <span class="code-piece" data-explain="1">capybara</span> = <span class="code-piece" data-explain="2">{</span>
+  <span class="code-piece" data-explain="3">name</span>: <span class="code-piece" data-explain="4"><span class="text-green-400">"Капи"</span></span>,
+  <span class="code-piece" data-explain="5">role</span>: <span class="code-piece" data-explain="6"><span class="text-green-400">"Пловец"</span></span>,
+  <span class="code-piece" data-explain="7">isHungry</span>: <span class="code-piece" data-explain="8"><span class="text-yellow-300">true</span></span>,
+  <span class="code-piece" data-explain="9">friends</span>: <span class="code-piece" data-explain="10">[<span class="text-green-400">"Бара"</span>, <span class="text-green-400">"Макс"</span>]</span>
+<span class="code-piece" data-explain="2">}</span>;
+
+<span class="code-piece" data-explain="11">console</span>.<span class="code-piece" data-explain="12">log</span>(<span class="code-piece" data-explain="1">capybara</span>.<span class="code-piece" data-explain="3">name</span>);        <span class="text-gray-600">// Капи</span>
+<span class="code-piece" data-explain="11">console</span>.<span class="code-piece" data-explain="12">log</span>(<span class="code-piece" data-explain="1">capybara</span>.<span class="code-piece" data-explain="9">friends</span><span class="code-piece" data-explain="13">[<span class="text-yellow-300">0</span>]</span>); <span class="text-gray-600">// Бара</span>
+
+<span class="code-piece" data-explain="1">capybara</span>.<span class="code-piece" data-explain="7">isHungry</span> = <span class="code-piece" data-explain="14"><span class="text-yellow-300">false</span></span>;        <span class="text-gray-600">// меняем свойство</span></code></pre>
+            <p class="code-hint">👆 кликай на элемент, чтобы узнать что он делает</p>
+            <div class="explain-panel">
+              <div class="explain-item" data-index="0">
+                <div class="explain-code">const</div>
+                <div class="explain-text">Создаёт неизменяемую переменную. Но у объекта const защищает саму переменную, не содержимое внутри.</div>
+              </div>
+              <div class="explain-item" data-index="1">
+                <div class="explain-code">capybara</div>
+                <div class="explain-text">Имя переменной. Хранит объект с данными о капибаре. Через точку обращаемся к свойствам.</div>
+              </div>
+              <div class="explain-item" data-index="2">
+                <div class="explain-code">{ }</div>
+                <div class="explain-text">Фигурные скобки создают объект. Внутри — пары «ключ: значение», разделённые запятыми.</div>
+              </div>
+              <div class="explain-item" data-index="3">
+                <div class="explain-code">name</div>
+                <div class="explain-text">Ключ (имя свойства). Слева от двоеточия. Обращаемся к нему: capybara.name.</div>
+              </div>
+              <div class="explain-item" data-index="4">
+                <div class="explain-code">"Капи"</div>
+                <div class="explain-text">Значение свойства name. Строка. Это то, что вернёт capybara.name.</div>
+              </div>
+              <div class="explain-item" data-index="5">
+                <div class="explain-code">role</div>
+                <div class="explain-text">Ещё один ключ. Хранит роль капибары.</div>
+              </div>
+              <div class="explain-item" data-index="6">
+                <div class="explain-code">"Пловец"</div>
+                <div class="explain-text">Значение свойства role. Строка.</div>
+              </div>
+              <div class="explain-item" data-index="7">
+                <div class="explain-code">isHungry</div>
+                <div class="explain-text">Ключ. camelCase: is + Hungry = «голодна ли». Хранит boolean — true или false.</div>
+              </div>
+              <div class="explain-item" data-index="8">
+                <div class="explain-code">true</div>
+                <div class="explain-text">Boolean-значение. Капибара голодна. Можно изменить на false — const разрешает менять свойства.</div>
+              </div>
+              <div class="explain-item" data-index="9">
+                <div class="explain-code">friends</div>
+                <div class="explain-text">Ключ. Значение — массив. Свойство объекта может хранить что угодно: строку, число, массив, другой объект.</div>
+              </div>
+              <div class="explain-item" data-index="10">
+                <div class="explain-code">["Бара", "Макс"]</div>
+                <div class="explain-text">Массив строк — список друзей. Вложен в объект как значение свойства friends.</div>
+              </div>
+              <div class="explain-item" data-index="11">
+                <div class="explain-code">console</div>
+                <div class="explain-text">Объект консоли разработчика.</div>
+              </div>
+              <div class="explain-item" data-index="12">
+                <div class="explain-code">log</div>
+                <div class="explain-text">Метод — выводит значение в консоль.</div>
+              </div>
+              <div class="explain-item" data-index="13">
+                <div class="explain-code">[0]</div>
+                <div class="explain-text">Индекс — первый элемент массива friends. Нумерация с нуля. Вернёт «Бара».</div>
+              </div>
+              <div class="explain-item" data-index="14">
+                <div class="explain-code">false</div>
+                <div class="explain-text">Новое значение свойства. Капибара поела — больше не голодна. const разрешает менять свойства объекта.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="warning-card">
+            <div class="wc-title">⚠️ const и объекты</div>
+            <div class="wc-body">
+              <code>const</code> защищает коробку, не содержимое.<br>
+              <span style="color:#9ca3af;font-size:0.8rem;font-family:'JetBrains Mono',monospace;">const capybara = {...}</span><br>
+              <span style="margin-left:1rem;display:inline-block;">→ нельзя: <code>capybara = другойОбъект</code></span><br>
+              <span style="margin-left:1rem;display:inline-block;">→ можно: <code>capybara.name = "Новое имя"</code></span>
+              <div style="margin-top:0.5rem;color:#9ca3af;font-size:0.8rem;">Коробка приклеена к полке (const). Вещи внутри можно перекладывать.</div>
+            </div>
+          </div>
+
+          <div class="demo-area" id="demo-5">
+            <div class="bg-[#0d0d14] border border-gray-800 p-4 rounded-lg inline-block text-left max-w-xs w-full">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="text-2xl">🦫</div>
+                <div>
+                  <h4 class="text-white font-bold text-sm" id="demo5-name">Капи</h4>
+                  <span class="text-xs px-1.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300">Пловец</span>
+                </div>
+              </div>
+              <div class="text-xs" id="demo5-status"><span class="text-yellow-400">● Голодна</span></div>
+              <button class="demo-btn text-xs mt-2 w-full" id="demo5-feed">🍉 Покормить</button>
+            </div>
+          </div>
+
+          
+          <p class="text-sm text-gray-400 leading-relaxed" style="margin-bottom:0.25rem;">Выведи любимую еду Бары. Подсказка: Бара — второй элемент массива (индекс 1), а еда лежит в свойстве <code>favoriteFood</code>.</p>
+          <div class="sandbox" data-expected="Бара любит: Арбуз" data-validations='[{"regex":"capybaraFamily\\[1\\]\\.favoriteFood","errorMessage":"Нужно: capybaraFamily[1].favoriteFood"}]' data-solution="const capybaraFamily = [&#10;  { name: &quot;Капи&quot;, favoriteFood: &quot;Трава&quot; },&#10;  { name: &quot;Бара&quot;, favoriteFood: &quot;Арбуз&quot; }&#10;];&#10;&#10;console.log(&quot;Бара любит:&quot;, capybaraFamily[1].favoriteFood);">
+            <div class="sandbox-header">
+              <div class="sandbox-title">Задание: семья капибар</div>
+              <div class="flex gap-2">
+                <button class="btn-solution solution-btn" title="Решение"><i data-lucide="lightbulb" class="w-3.5 h-3.5"></i></button>
+                <button class="btn-reset reset-btn" title="Сбросить"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></button>
+                <button class="btn-run run-btn"><i data-lucide="play" class="w-3 h-3"></i> Run</button>
+              </div>
+            </div>
+            <textarea>const capybaraFamily = [
+  { name: "Капи", favoriteFood: "Трава" },
+  { name: "Бара", favoriteFood: "Арбуз" }
+];
+
+// Выведите любимую еду Бары (индекс 1, свойство favoriteFood)
+console.log("Бара любит:", );</textarea>
+            <div class="sandbox-output">
+              <div class="text-gray-600 text-xs mb-1 select-none border-b border-gray-800 pb-1 font-mono">вывод</div>
+              <div class="output"><span class="text-gray-700 italic text-xs">...</span></div>
+              <div class="status-badge"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== MODULE 6 ====== -->
+      <div class="module-block module-hidden" data-module="6">
+        <div class="module-header">
+          <div class="module-num">6</div>
+          <h2 class="text-xl font-bold text-white">Условия</h2>
+          <p class="text-gray-500 text-sm mt-1"><code>if</code> / <code>else</code> — программа проверяет данные и решает, что делать.</p>
+        </div>
+        <div class="module-body space-y-4">
+          <p class="text-sm text-gray-400 leading-relaxed">Программа принимает решения через if/else. Проверяет условие — если true, выполняет один код. Если false — другой.</p>
+          <p class="text-sm text-gray-400 leading-relaxed"><code style="letter-spacing:0.15em">===</code> — строгое сравнение. Всегда используй три знака равно. Двойное <code style="letter-spacing:0.15em">= =</code> сравнивает нестрого: <code>"5" <span style="letter-spacing:0.15em">= =</span> 5</code> даёт true, что обычно не то, что нужно.</p>
+          <p class="text-sm text-gray-400 leading-relaxed"><code>&&</code> — логическое «И». Оба условия должны быть true. <code>||</code> — логическое «ИЛИ». Достаточно, чтобы хотя бы одно было true.</p>
+
+          <div class="code-breakdown">
+            <pre><code><span class="code-piece active" data-explain="0">let</span> <span class="code-piece" data-explain="1">mandarins</span> = <span class="code-piece" data-explain="2"><span class="text-yellow-300">0</span></span>;
+
+<span class="code-piece" data-explain="3">if</span> (<span class="code-piece" data-explain="1">mandarins</span> <span class="code-piece" data-explain="4" style="letter-spacing:0.15em">===</span> <span class="code-piece" data-explain="2"><span class="text-yellow-300">0</span></span>) {
+  <span class="code-piece" data-explain="5">console</span>.<span class="code-piece" data-explain="6">log</span>(<span class="code-piece" data-explain="7"><span class="text-green-400">"Спит"</span></span>);
+} <span class="code-piece" data-explain="8">else if</span> (<span class="code-piece" data-explain="1">mandarins</span> &gt; <span class="text-yellow-300">0</span> <span class="code-piece" data-explain="9">&amp;&amp;</span> <span class="code-piece" data-explain="1">mandarins</span> &lt; <span class="text-yellow-300">4</span>) {
+  <span class="code-piece" data-explain="5">console</span>.<span class="code-piece" data-explain="6">log</span>(<span class="code-piece" data-explain="10"><span class="text-green-400">"Кушает"</span></span>);
+} <span class="code-piece" data-explain="11">else</span> {
+  <span class="code-piece" data-explain="5">console</span>.<span class="code-piece" data-explain="6">log</span>(<span class="code-piece" data-explain="12"><span class="text-green-400">"Танцует"</span></span>);
+}</code></pre>
+            <p class="code-hint">👆 кликай на элемент, чтобы узнать что он делает</p>
+            <div class="explain-panel">
+              <div class="explain-item" data-index="0">
+                <div class="explain-code">let</div>
+                <div class="explain-text">Создаёт изменяемую переменную. Количество мандаринок может меняться.</div>
+              </div>
+              <div class="explain-item" data-index="1">
+                <div class="explain-code">mandarins</div>
+                <div class="explain-text">Имя переменной — количество мандаринок. Участвует в условиях — от неё зависит, что сделает капибара.</div>
+              </div>
+              <div class="explain-item" data-index="2">
+                <div class="explain-code">0</div>
+                <div class="explain-text">Начальное значение. Число. Мандаринок пока нет.</div>
+              </div>
+              <div class="explain-item" data-index="3">
+                <div class="explain-code">if</div>
+                <div class="explain-text">Ключевое слово — проверяет условие в скобках. Если true — выполняет код в { }. Если false — переходит к следующей проверке.</div>
+              </div>
+              <div class="explain-item" data-index="4">
+                <div class="explain-code" style="letter-spacing:0.15em">===</div>
+                <div class="explain-text">Строгое сравнение. Проверяет и значение, и тип. Всегда используй три знака. Два (==) сравнивает нестрого.</div>
+              </div>
+              <div class="explain-item" data-index="5">
+                <div class="explain-code">console</div>
+                <div class="explain-text">Объект консоли разработчика.</div>
+              </div>
+              <div class="explain-item" data-index="6">
+                <div class="explain-code">log</div>
+                <div class="explain-text">Метод — выводит значение в консоль.</div>
+              </div>
+              <div class="explain-item" data-index="7">
+                <div class="explain-code">"Спит"</div>
+                <div class="explain-text">Текст, который выведется, если условие mandarins === 0 — true. Мандаринок ноль — капибара спит.</div>
+              </div>
+              <div class="explain-item" data-index="8">
+                <div class="explain-code">else if</div>
+                <div class="explain-text">Дополнительная проверка. Сработает, только если первый if не прошёл. Можно добавлять сколько угодно else if.</div>
+              </div>
+              <div class="explain-item" data-index="9">
+                <div class="explain-code">&amp;&amp;</div>
+                <div class="explain-text">Логическое «И». Оба условия должны быть true: больше нуля И меньше четырёх. Если хотя бы одно false — весь блок false.</div>
+              </div>
+              <div class="explain-item" data-index="10">
+                <div class="explain-code">"Кушает"</div>
+                <div class="explain-text">Выведется при 1–3 мандаринках. Капибара кушает.</div>
+              </div>
+              <div class="explain-item" data-index="11">
+                <div class="explain-code">else</div>
+                <div class="explain-text">Финальная ветка — выполнится, если ни один if и else if не сработал. «Всё остальное».</div>
+              </div>
+              <div class="explain-item" data-index="12">
+                <div class="explain-code">"Танцует"</div>
+                <div class="explain-text">4 и больше мандаринок — капибара танцует. Это ветка else — срабатывает, когда всё остальное не подошло.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-box">
+            <div class="label" style="letter-spacing:0.15em">= = =  а не  = =</div>
+            <p class="text-gray-300 text-sm">Всегда <code style="letter-spacing:0.15em">= = =</code>. Оператор <code style="letter-spacing:0.15em">= =</code> сравнивает нестрого: <code>"5" <span style="letter-spacing:0.15em">= =</span> 5</code> даёт true. Если ИИ сгенерировал <code style="letter-spacing:0.15em">= =</code> — исправляй на <code style="letter-spacing:0.15em">= = =</code>.</p>
+          </div>
+
+          <div class="demo-area" id="demo-6">
+            <div id="demo6-emoji" class="text-5xl mb-1">😴</div>
+            <div id="demo6-text" class="text-white font-bold text-sm mb-1">Спит</div>
+            <p class="text-gray-500 text-xs mb-3">Мандаринок: <span class="text-cyan-400 font-bold" id="demo6-count">0</span></p>
+            <button class="demo-btn text-sm" id="demo6-btn">🍊 +1</button>
+          </div>
+
+          
+          <p class="text-sm text-gray-400 leading-relaxed" style="margin-bottom:0.25rem;">Капибара голодна, но еды нет — а код говорит «кушает». Найди логическую ошибку в условии и исправь.</p>
+          <div class="sandbox" data-expected="Капибара грустит" data-validations='[{"regex":"isHungry\\s*&&\\s*hasFood","errorMessage":"Замените || на &&"}]' data-solution="const isHungry = true;&#10;const hasFood = false;&#10;&#10;if (isHungry &amp;&amp; hasFood) {&#10;  console.log(&quot;Капибара кушает&quot;);&#10;} else {&#10;  console.log(&quot;Капибара грустит&quot;);&#10;}">
+            <div class="sandbox-header">
+              <div class="sandbox-title">Задание: найди логическую ошибку</div>
+              <div class="flex gap-2">
+                <button class="btn-solution solution-btn" title="Решение"><i data-lucide="lightbulb" class="w-3.5 h-3.5"></i></button>
+                <button class="btn-reset reset-btn" title="Сбросить"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></button>
+                <button class="btn-run run-btn"><i data-lucide="play" class="w-3 h-3"></i> Run</button>
+              </div>
+            </div>
+            <textarea>const isHungry = true;
+const hasFood = false;
+
+// Капибара кушает, хотя еды нет. Почему?
+// || значит ИЛИ. Нужно && — И.
+if (isHungry || hasFood) {
+  console.log("Капибара кушает");
+} else {
+  console.log("Капибара грустит");
+}</textarea>
+            <div class="sandbox-output">
+              <div class="text-gray-600 text-xs mb-1 select-none border-b border-gray-800 pb-1 font-mono">вывод</div>
+              <div class="output"><span class="text-gray-700 italic text-xs">...</span></div>
+              <div class="status-badge"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== MODULE 7 ====== -->
+      <div class="module-block module-hidden" data-module="7">
+        <div class="module-header">
+          <div class="module-num">7</div>
+          <h2 class="text-xl font-bold text-white">Методы массивов</h2>
+          <p class="text-gray-500 text-sm mt-1"><code>.filter()</code>, <code>.map()</code>, <code>.forEach()</code> — три метода вместо циклов.</p>
+        </div>
+        <div class="module-body space-y-4">
+          <p class="text-sm text-gray-400 leading-relaxed">Когда в массиве 100 элементов, обрабатывать каждый вручную невозможно. Нужен способ пройтись по всему списку за одну команду. Для этого есть три метода — каждый делает своё.</p>
+          <p class="text-sm text-gray-400 leading-relaxed"><code>.filter()</code> — фильтр. Проходит по массиву и проверяет каждый элемент. Подходит — оставляет. Не подходит — выбрасывает. Результат — новый массив, только с нужными элементами.</p>
+          <p class="text-sm text-gray-400 leading-relaxed"><code>.map()</code> — преобразователь. Берёт каждый элемент, что-то с ним делает и кладёт результат в новый массив. Как конвейер: на вход — объекты, на выход — только имена.</p>
+          <p class="text-sm text-gray-400 leading-relaxed"><code>.forEach()</code> — просто проходит по списку и выполняет действие с каждым элементом. Ничего не возвращает. Подходит, когда нужно вывести или записать данные.</p>
+
+          <div class="code-breakdown">
+            <pre><code><span class="code-piece active" data-explain="0">const</span> <span class="code-piece" data-explain="1">capybaras</span> = [
+  { <span class="code-piece" data-explain="2">name</span>: <span class="text-green-400">"Капи"</span>, <span class="code-piece" data-explain="3">weight</span>: <span class="text-yellow-300">45</span> },
+  { <span class="code-piece" data-explain="2">name</span>: <span class="text-green-400">"Бара"</span>, <span class="code-piece" data-explain="3">weight</span>: <span class="text-yellow-300">60</span> },
+  { <span class="code-piece" data-explain="2">name</span>: <span class="text-green-400">"Дон"</span>,  <span class="code-piece" data-explain="3">weight</span>: <span class="text-yellow-300">55</span> }
+];
+
+<span class="text-gray-600">// filter — оставить только подходящих</span>
+<span class="code-piece" data-explain="0">const</span> <span class="code-piece" data-explain="4">heavy</span> = <span class="code-piece" data-explain="1">capybaras</span>.<span class="code-piece" data-explain="5">filter</span>(<span class="code-piece" data-explain="6">c =&gt;</span> <span class="code-piece" data-explain="7">c.weight &gt;= <span class="text-yellow-300">50</span></span>);
+
+<span class="text-gray-600">// map — преобразовать каждый элемент</span>
+<span class="code-piece" data-explain="0">const</span> <span class="code-piece" data-explain="8">names</span> = <span class="code-piece" data-explain="1">capybaras</span>.<span class="code-piece" data-explain="9">map</span>(<span class="code-piece" data-explain="6">c =&gt;</span> <span class="code-piece" data-explain="10">c.name</span>);
+
+<span class="text-gray-600">// forEach — пройти по списку</span>
+<span class="code-piece" data-explain="1">capybaras</span>.<span class="code-piece" data-explain="11">forEach</span>(<span class="code-piece" data-explain="6">c =&gt;</span> {
+  <span class="code-piece" data-explain="12">console</span>.<span class="code-piece" data-explain="13">log</span>(<span class="code-piece" data-explain="14"><span class="text-green-400">`${c.name}: ${c.weight} кг`</span></span>);
+});</code></pre>
+            <p class="code-hint">👆 кликай на элемент, чтобы узнать что он делает</p>
+            <div class="explain-panel">
+              <div class="explain-item" data-index="0">
+                <div class="explain-code">const</div>
+                <div class="explain-text">Создаёт неизменяемую переменную. Массив и результаты filter/map не перезаписываются.</div>
+              </div>
+              <div class="explain-item" data-index="1">
+                <div class="explain-code">capybaras</div>
+                <div class="explain-text">Массив объектов. Каждый элемент — капибара с именем и весом. Частый паттерн в реальных данных.</div>
+              </div>
+              <div class="explain-item" data-index="2">
+                <div class="explain-code">name</div>
+                <div class="explain-text">Ключ объекта — имя капибары. Строка.</div>
+              </div>
+              <div class="explain-item" data-index="3">
+                <div class="explain-code">weight</div>
+                <div class="explain-text">Ключ объекта — вес капибары в кг. Число.</div>
+              </div>
+              <div class="explain-item" data-index="4">
+                <div class="explain-code">heavy</div>
+                <div class="explain-text">Новый массив — результат filter. Содержит только капибар с весом 50+: Бара и Дон.</div>
+              </div>
+              <div class="explain-item" data-index="5">
+                <div class="explain-code">filter</div>
+                <div class="explain-text">Метод массива — проходит по каждому элементу. Если функция вернула true — элемент попадает в новый массив. Нет — отбрасывается.</div>
+              </div>
+              <div class="explain-item" data-index="6">
+                <div class="explain-code">c =&gt;</div>
+                <div class="explain-text">Стрелочная функция. c — параметр, текущий элемент массива при обходе. =&gt; — «делает». Вызывается для каждого элемента.</div>
+              </div>
+              <div class="explain-item" data-index="7">
+                <div class="explain-code">c.weight &gt;= 50</div>
+                <div class="explain-text">Условие фильтра. Если вес 50 и больше — true (оставить). Если меньше — false (убрать).</div>
+              </div>
+              <div class="explain-item" data-index="8">
+                <div class="explain-code">names</div>
+                <div class="explain-text">Новый массив — результат map. Только имена: ["Капи", "Бара", "Дон"].</div>
+              </div>
+              <div class="explain-item" data-index="9">
+                <div class="explain-code">map</div>
+                <div class="explain-text">Метод массива — преобразует каждый элемент. Возвращает новый массив той же длины, но с изменёнными значениями.</div>
+              </div>
+              <div class="explain-item" data-index="10">
+                <div class="explain-code">c.name</div>
+                <div class="explain-text">Из объекта берём только имя. Был объект {name, weight} — стала строка "Капи".</div>
+              </div>
+              <div class="explain-item" data-index="11">
+                <div class="explain-code">forEach</div>
+                <div class="explain-text">Метод массива — проходит по каждому элементу и выполняет действие. Ничего не возвращает. Для вывода, записи в DOM.</div>
+              </div>
+              <div class="explain-item" data-index="12">
+                <div class="explain-code">console</div>
+                <div class="explain-text">Объект консоли разработчика.</div>
+              </div>
+              <div class="explain-item" data-index="13">
+                <div class="explain-code">log</div>
+                <div class="explain-text">Метод — выводит значение в консоль.</div>
+              </div>
+              <div class="explain-item" data-index="14">
+                <div class="explain-code">`${c.name}: ${c.weight} кг`</div>
+                <div class="explain-text">Шаблонная строка. Для каждой капибары выведет «имя: вес кг». Обратные кавычки + ${} для вставки значений.</div>
+              </div>
+            </div>
+          </div>
+
+          
+          <p class="text-sm text-gray-400 leading-relaxed" style="margin-bottom:0.25rem;">Замени пустой массив <code>[]</code> на вызов <code>.filter()</code>, который оставит только капибар с весом 50 кг и больше.</p>
+          <div class="sandbox" data-expected="Крупных капибар: 2 шт." data-validations='[{"regex":"\\.filter\\s*\\(","errorMessage":"Используйте .filter()"},{"regex":">=\\s*50","errorMessage":"Условие: вес >= 50"}]' data-solution="const capybaras = [&#10;  { name: &amp;quot;Капи&amp;quot;, weight: 45 },&#10;  { name: &amp;quot;Бара&amp;quot;, weight: 60 },&#10;  { name: &amp;quot;Макс&amp;quot;, weight: 30 },&#10;  { name: &amp;quot;Дон&amp;quot;, weight: 55 }&#10;];&#10;&#10;const heavyCapybaras = capybaras.filter(c =&gt; c.weight &gt;= 50);&#10;&#10;console.log(&amp;quot;Крупных капибар:&amp;quot;, heavyCapybaras.length, &amp;quot;шт.&amp;quot;);">
+            <div class="sandbox-header">
+              <div class="sandbox-title">Задание: фильтрация</div>
+              <div class="flex gap-2">
+                <button class="btn-solution solution-btn" title="Решение"><i data-lucide="lightbulb" class="w-3.5 h-3.5"></i></button>
+                <button class="btn-reset reset-btn" title="Сбросить"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></button>
+                <button class="btn-run run-btn"><i data-lucide="play" class="w-3 h-3"></i> Run</button>
+              </div>
+            </div>
+            <textarea>const capybaras = [
+  { name: "Капи", weight: 45 },
+  { name: "Бара", weight: 60 },
+  { name: "Макс", weight: 30 },
+  { name: "Дон", weight: 55 }
+];
+
+// Замените [] на capybaras.filter(c => c.weight >= 50)
+const heavyCapybaras = [];
+
+console.log("Крупных капибар:", heavyCapybaras.length, "шт.");</textarea>
+            <div class="sandbox-output">
+              <div class="text-gray-600 text-xs mb-1 select-none border-b border-gray-800 pb-1 font-mono">вывод</div>
+              <div class="output"><span class="text-gray-700 italic text-xs">...</span></div>
+              <div class="status-badge"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== MODULE 8 ====== -->
+      <div class="module-block module-hidden" data-module="8">
+        <div class="module-header">
+          <div class="module-num">8</div>
+          <h2 class="text-xl font-bold text-white">DOM и события</h2>
+          <p class="text-gray-500 text-sm mt-1">JS находит элементы HTML, меняет текст и реагирует на клики.</p>
+        </div>
+        <div class="module-body space-y-4">
+          <p class="text-sm text-gray-400 leading-relaxed">DOM — это HTML-страница глазами JavaScript. Каждый элемент (кнопка, заголовок, абзац) — это объект, к которому JS может обращаться.</p>
+          <p class="text-sm text-gray-400 leading-relaxed"><code>document.getElementById('id')</code> — находит элемент по id. <code>.textContent</code> — меняет текст. <code>.addEventListener</code> — вешает реакцию на действие (клик, ввод текста, наведение мыши).</p>
+          <p class="text-sm text-gray-400 leading-relaxed">Это основа любого интерактива на странице. Когда ИИ генерирует код для кнопок, форм, всплывающих окон — это всё DOM + события.</p>
+
+          <div class="key-box">
+            <div class="label">как читать эти длинные конструкции</div>
+            <p class="text-gray-300 text-sm">Точка — это «у кого возьми что». Читай слева направо:</p>
+            <div style="margin-top:0.5rem; display:flex; flex-direction:column; gap:0.5rem;">
+              <div style="background:rgba(34,211,238,0.04); border:1px solid rgba(34,211,238,0.1); border-radius:0.4rem; padding:0.6rem 0.75rem;">
+                <code style="color:#67e8f9; font-size:0.8rem;">document.getElementById('id')</code>
+                <p class="text-gray-400" style="font-size:0.8rem; margin-top:0.25rem;">У <strong class="text-white">document</strong> (страница) возьми метод <strong class="text-white">getElementById</strong> (найди элемент по id) и передай в <strong class="text-white">('id')</strong> (скобки) конкретный id.</p>
+              </div>
+              <div style="background:rgba(34,211,238,0.04); border:1px solid rgba(34,211,238,0.1); border-radius:0.4rem; padding:0.6rem 0.75rem;">
+                <code style="color:#67e8f9; font-size:0.8rem;">btn.addEventListener('click', () => { })</code>
+                <p class="text-gray-400" style="font-size:0.8rem; margin-top:0.25rem;">У <strong class="text-white">btn</strong> (кнопка) вызови <strong class="text-white">addEventListener</strong> (добавь слушателя). Первый аргумент — <strong class="text-white">'click'</strong> (какое событие). Второй — <strong class="text-white">() => { }</strong> (что делать).</p>
+              </div>
+              <div style="background:rgba(34,211,238,0.04); border:1px solid rgba(34,211,238,0.1); border-radius:0.4rem; padding:0.6rem 0.75rem;">
+                <code style="color:#67e8f9; font-size:0.8rem;">display.textContent = "Новый текст"</code>
+                <p class="text-gray-400" style="font-size:0.8rem; margin-top:0.25rem;">У <strong class="text-white">display</strong> (элемент) возьми свойство <strong class="text-white">textContent</strong> (текст внутри) и присвой <strong class="text-white">=</strong> новое значение.</p>
+              </div>
+            </div>
+            <p class="text-gray-400" style="font-size:0.8rem; margin-top:0.5rem;">Правило: точка = «у кого». Скобки () = «выполни с этими данными». = «присвой». <code>=></code> = «делает».</p>
+          </div>
+
+          <div class="code-breakdown">
+            <pre><code><span class="code-piece active" data-explain="0">const</span> <span class="code-piece" data-explain="1">btn</span> = <span class="code-piece" data-explain="2">document</span>.<span class="code-piece" data-explain="3">getElementById</span>(<span class="code-piece" data-explain="4"><span class="text-green-400">'my-button'</span></span>);
+<span class="code-piece" data-explain="0">const</span> <span class="code-piece" data-explain="5">display</span> = <span class="code-piece" data-explain="2">document</span>.<span class="code-piece" data-explain="3">getElementById</span>(<span class="code-piece" data-explain="6"><span class="text-green-400">'result'</span></span>);
+
+<span class="code-piece" data-explain="5">display</span>.<span class="code-piece" data-explain="7">textContent</span> = <span class="code-piece" data-explain="8"><span class="text-green-400">"Новый текст"</span></span>;
+
+<span class="code-piece" data-explain="1">btn</span>.<span class="code-piece" data-explain="9">addEventListener</span>(<span class="code-piece" data-explain="10"><span class="text-green-400">'click'</span></span>, <span class="code-piece" data-explain="11">() =&gt; {</span>
+  <span class="code-piece" data-explain="5">display</span>.<span class="code-piece" data-explain="7">textContent</span> = <span class="code-piece" data-explain="12"><span class="text-green-400">"Кнопка нажата"</span></span>;
+<span class="code-piece" data-explain="11">}</span>);</code></pre>
+            <p class="code-hint">👆 кликай на элемент, чтобы узнать что он делает</p>
+            <div class="explain-panel">
+              <div class="explain-item" data-index="0">
+                <div class="explain-code">const</div>
+                <div class="explain-text">Создаёт неизменяемую переменную. Ссылка на элемент не будет перезаписываться.</div>
+              </div>
+              <div class="explain-item" data-index="1">
+                <div class="explain-code">btn</div>
+                <div class="explain-text">Имя переменной. Хранит ссылку на кнопку, найденную по id. Дальше на неё повесим обработчик.</div>
+              </div>
+              <div class="explain-item" data-index="2">
+                <div class="explain-code">document</div>
+                <div class="explain-text">Объект текущей страницы. Через него JS ищет и читает HTML-элементы.</div>
+              </div>
+              <div class="explain-item" data-index="3">
+                <div class="explain-code">getElementById</div>
+                <div class="explain-text">Метод — ищет элемент по id. Не нашёл — вернёт null. Найти элемент — первый шаг любого взаимодействия.</div>
+              </div>
+              <div class="explain-item" data-index="4">
+                <div class="explain-code">'my-button'</div>
+                <div class="explain-text">Аргумент — id кнопки в HTML. Должен совпадать с тем, что написано в HTML: id="my-button".</div>
+              </div>
+              <div class="explain-item" data-index="5">
+                <div class="explain-code">display</div>
+                <div class="explain-text">Имя переменной. Хранит ссылку на элемент, в который будем записывать текст.</div>
+              </div>
+              <div class="explain-item" data-index="6">
+                <div class="explain-code">'result'</div>
+                <div class="explain-text">id элемента для вывода текста. getElementById найдёт его на странице.</div>
+              </div>
+              <div class="explain-item" data-index="7">
+                <div class="explain-code">textContent</div>
+                <div class="explain-text">Свойство элемента — текст внутри него. Присвоил новое значение — текст на странице обновился.</div>
+              </div>
+              <div class="explain-item" data-index="8">
+                <div class="explain-code">"Новый текст"</div>
+                <div class="explain-text">Строка — новый текст, который появится внутри элемента display.</div>
+              </div>
+              <div class="explain-item" data-index="9">
+                <div class="explain-code">addEventListener</div>
+                <div class="explain-text">Метод — добавляет реакцию на событие. Первый аргумент — тип события, второй — что делать.</div>
+              </div>
+              <div class="explain-item" data-index="10">
+                <div class="explain-code">'click'</div>
+                <div class="explain-text">Тип события — клик мышкой. Другие: 'input' (ввод текста), 'mouseover' (наведение), 'keydown' (клавиша).</div>
+              </div>
+              <div class="explain-item" data-index="11">
+                <div class="explain-code">() =&gt; { }</div>
+                <div class="explain-text">Стрелочная функция — набор команд, который выполнится при каждом клике. () — нет параметров.</div>
+              </div>
+              <div class="explain-item" data-index="12">
+                <div class="explain-code">"Кнопка нажата"</div>
+                <div class="explain-text">Текст, который появится в элементе display после клика. Присваивается в textContent.</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ====== CHECKLIST ====== -->
+      <div class="module-block module-hidden" data-module="checklist" style="border-color: rgba(34, 211, 238, 0.2);">
+        <div class="module-header" style="background: linear-gradient(135deg, #0d0d14, #0a1219);">
+          <div class="module-num" style="border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.08); color: #4ade80;">итог</div>
+          <h2 class="text-xl font-bold text-white">Что ты теперь знаешь</h2>
+        </div>
+        <div class="module-body" style="padding:0.5rem 0;">
+          <div class="checklist-item">
+            <div class="checklist-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" stroke="#22d3ee" stroke-width="1.5"/><path d="M6 10l3 3 5-6" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span class="text-sm text-gray-300">Как JS подключается к HTML</span>
+          </div>
+          <div class="checklist-item">
+            <div class="checklist-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" stroke="#22d3ee" stroke-width="1.5"/><path d="M6 10l3 3 5-6" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span class="text-sm text-gray-300">Переменные: <code>const</code> (не меняется) и <code>let</code> (меняется)</span>
+          </div>
+          <div class="checklist-item">
+            <div class="checklist-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" stroke="#22d3ee" stroke-width="1.5"/><path d="M6 10l3 3 5-6" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span class="text-sm text-gray-300">Типы данных: строки, числа, boolean</span>
+          </div>
+          <div class="checklist-item">
+            <div class="checklist-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" stroke="#22d3ee" stroke-width="1.5"/><path d="M6 10l3 3 5-6" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span class="text-sm text-gray-300">Шаблонные строки через <code>`</code> и <code>${}</code></span>
+          </div>
+          <div class="checklist-item">
+            <div class="checklist-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" stroke="#22d3ee" stroke-width="1.5"/><path d="M6 10l3 3 5-6" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span class="text-sm text-gray-300">Функции и стрелочная запись <code>=&gt;</code></span>
+          </div>
+          <div class="checklist-item">
+            <div class="checklist-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" stroke="#22d3ee" stroke-width="1.5"/><path d="M6 10l3 3 5-6" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span class="text-sm text-gray-300">Массивы — пронумерованные списки</span>
+          </div>
+          <div class="checklist-item">
+            <div class="checklist-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" stroke="#22d3ee" stroke-width="1.5"/><path d="M6 10l3 3 5-6" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span class="text-sm text-gray-300">Объекты — данные с именами (ключ: значение)</span>
+          </div>
+          <div class="checklist-item">
+            <div class="checklist-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" stroke="#22d3ee" stroke-width="1.5"/><path d="M6 10l3 3 5-6" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span class="text-sm text-gray-300">Условия: <code>if/else</code>, <code style="letter-spacing:0.15em">===</code>, <code>&&</code>, <code>||</code></span>
+          </div>
+          <div class="checklist-item">
+            <div class="checklist-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" stroke="#22d3ee" stroke-width="1.5"/><path d="M6 10l3 3 5-6" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span class="text-sm text-gray-300">Методы массивов: <code>filter</code>, <code>map</code>, <code>forEach</code></span>
+          </div>
+          <div class="checklist-item">
+            <div class="checklist-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" stroke="#22d3ee" stroke-width="1.5"/><path d="M6 10l3 3 5-6" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span class="text-sm text-gray-300">DOM: находить элементы и реагировать на события</span>
+          </div>
+          <div style="padding: 1.25rem 1.5rem; border-top: 1px solid rgba(255,255,255,0.04);">
+            <p class="text-gray-500 text-sm leading-relaxed">Ты не пишешь код — ты читаешь его. Теперь ты знаешь, куда смотреть и что просить исправить.</p>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // ========= CODE BREAKDOWN =========
+    document.querySelectorAll('.code-breakdown').forEach(block => {
+      const pieces = block.querySelectorAll('.code-piece');
+      const items = block.querySelectorAll('.explain-item');
+      pieces.forEach(p => {
+        p.addEventListener('click', (e) => {
+          e.stopPropagation();
+          pieces.forEach(x => x.classList.remove('active'));
+          p.classList.add('active');
+          const idx = p.dataset.explain;
+          items.forEach(x => x.style.display = 'none');
+          const target = block.querySelector(`.explain-item[data-index="${idx}"]`);
+          if (target) target.style.display = 'block';
+        });
+      });
+      // show first by default
+      items.forEach((x, i) => x.style.display = i === 0 ? 'block' : 'none');
+    });
+
+    // ========= AUTO-RESIZE TEXTAREAS =========
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = el.scrollHeight + 'px';
+    }
+    document.querySelectorAll('.sandbox textarea').forEach(ta => {
+      autoResize(ta);
+      ta.addEventListener('input', () => autoResize(ta));
+    });
+
+    // ========= DEMOS =========
+    (() => {
+      let c0 = 0;
+      document.getElementById('demo0-btn').addEventListener('click', () => {
+        c0++;
+        document.getElementById('demo0-count').textContent = c0;
+      });
+    })();
+
+    (() => {
+      let age = 3;
+      document.getElementById('demo1-btn-age').addEventListener('click', () => {
+        age++;
+        document.getElementById('demo1-age').textContent = age;
+      });
+      document.getElementById('demo1-btn-name').addEventListener('click', () => {
+        const errEl = document.getElementById('demo1-error');
+        errEl.style.display = 'block';
+        errEl.style.borderColor = 'rgba(239,68,68,0.7)';
+        setTimeout(() => { errEl.style.borderColor = 'rgba(239,68,68,0.3)'; }, 200);
+        setTimeout(() => { errEl.style.display = 'none'; }, 2500);
+      });
+    })();
+
+    (() => {
+      let score = 100;
+      document.getElementById('demo2-btn').addEventListener('click', () => {
+        score += 50;
+        document.getElementById('demo2-result').textContent = `Игрок Капибара набрал ${score} очков`;
+      });
+    })();
+
+    (() => {
+      let w = 45;
+      document.getElementById('demo3-grass').addEventListener('click', () => { w += 1; document.getElementById('demo3-weight').textContent = w; });
+      document.getElementById('demo3-watermelon').addEventListener('click', () => { w += 5; document.getElementById('demo3-weight').textContent = w; });
+    })();
+
+    (() => {
+      let bp = ['Мандаринка'];
+      const el = document.getElementById('demo4-items'), cnt = document.getElementById('demo4-count');
+      function r() {
+        el.innerHTML = '';
+        bp.forEach(i => { const s = document.createElement('span'); s.className = 'px-2 py-0.5 bg-cyan-500/10 border border-cyan-500/25 rounded-full text-cyan-300 text-xs'; s.textContent = i; el.appendChild(s); });
+        cnt.textContent = bp.length;
+      }
+      document.getElementById('demo4-mandarin').addEventListener('click', () => { bp.push('🍊 Мандаринка'); r(); });
+      document.getElementById('demo4-apple').addEventListener('click', () => { bp.push('🍎 Яблоко'); r(); });
+      document.getElementById('demo4-clear').addEventListener('click', () => { bp = []; r(); });
+    })();
+
+    (() => {
+      let hungry = true;
+      document.getElementById('demo5-feed').addEventListener('click', () => {
+        hungry = !hungry;
+        document.getElementById('demo5-status').innerHTML = hungry ? '<span class="text-yellow-400">● Голодна</span>' : '<span class="text-green-400">● Сыта</span>';
+      });
+    })();
+
+    (() => {
+      let m = 0;
+      document.getElementById('demo6-btn').addEventListener('click', () => {
+        m++;
+        document.getElementById('demo6-count').textContent = m;
+        if (m >= 4) { document.getElementById('demo6-emoji').textContent = '🕺'; document.getElementById('demo6-text').textContent = 'Танцует'; }
+        else if (m > 0) { document.getElementById('demo6-emoji').textContent = '😋'; document.getElementById('demo6-text').textContent = 'Кушает'; }
+      });
+    })();
+
+    // ========= MATCHING EXERCISE =========
+    (() => {
+      const source = document.getElementById('match-source');
+      const zones = document.querySelectorAll('.match-zone');
+      const result = document.getElementById('match-result');
+      let draggedChip = null;
+
+      function initDrag() {
+        document.querySelectorAll('.match-chip').forEach(chip => {
+          chip.addEventListener('dragstart', e => {
+            draggedChip = chip;
+            chip.style.opacity = '0.5';
+            e.dataTransfer.effectAllowed = 'move';
+          });
+          chip.addEventListener('dragend', () => {
+            chip.style.opacity = '1';
+            draggedChip = null;
+          });
+          // Touch support
+          chip.addEventListener('touchstart', e => {
+            draggedChip = chip;
+            chip.style.opacity = '0.5';
+          }, {passive: true});
+          chip.addEventListener('touchend', e => {
+            chip.style.opacity = '1';
+            const touch = e.changedTouches[0];
+            const dropTarget = document.elementFromPoint(touch.clientX, touch.clientY);
+            const zone = dropTarget ? dropTarget.closest('.match-zone') : null;
+            const src = dropTarget ? dropTarget.closest('#match-source') : null;
+            if (zone && draggedChip) { zone.appendChild(draggedChip); }
+            else if (src && draggedChip) { src.appendChild(draggedChip); }
+            draggedChip = null;
+          });
+        });
+      }
+
+      [source, ...zones].forEach(zone => {
+        zone.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; });
+        zone.addEventListener('dragenter', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+        zone.addEventListener('dragleave', () => { zone.classList.remove('drag-over'); });
+        zone.addEventListener('drop', e => {
+          e.preventDefault();
+          zone.classList.remove('drag-over');
+          if (draggedChip) { zone.appendChild(draggedChip); }
+        });
+      });
+
+      initDrag();
+
+      document.getElementById('match-check').addEventListener('click', () => {
+        let correct = 0, total = 0;
+        zones.forEach(zone => {
+          const accepts = zone.dataset.accepts;
+          zone.querySelectorAll('.match-chip').forEach(chip => {
+            total++;
+            if (chip.dataset.type === accepts) {
+              chip.classList.remove('wrong');
+              chip.classList.add('correct');
+              correct++;
+            } else {
+              chip.classList.remove('correct');
+              chip.classList.add('wrong');
+            }
+          });
+        });
+        // chips still in source
+        source.querySelectorAll('.match-chip').forEach(chip => {
+          chip.classList.remove('correct', 'wrong');
+        });
+        result.style.display = 'block';
+        if (total === 0) {
+          result.innerHTML = '<span class="text-gray-500">Перетащи значения в зоны типов</span>';
+        } else if (correct === total && total === 6) {
+          result.innerHTML = '<span class="text-green-400">✓ Всё верно!</span>';
+        } else {
+          result.innerHTML = `<span class="text-pink-400">Верно: ${correct} из ${total}. Красные — ошибки.</span>`;
+        }
+      });
+
+      document.getElementById('match-reset').addEventListener('click', () => {
+        zones.forEach(zone => {
+          zone.querySelectorAll('.match-chip').forEach(chip => {
+            chip.classList.remove('correct', 'wrong');
+            source.appendChild(chip);
+          });
+        });
+        result.style.display = 'none';
+      });
+    })();
+
+    // ========= PROGRESSIVE REVEAL =========
+    (() => {
+      const order = ['0','1','1.5','2','3','4','5','6','7','8','checklist'];
+      const modules = {};
+      order.forEach(id => {
+        const el = document.querySelector(`.module-block[data-module="${id}"]`);
+        if (el) modules[id] = el;
+      });
+
+      function revealModule(id) {
+        const el = modules[id];
+        if (!el || !el.classList.contains('module-hidden')) return;
+        el.classList.remove('module-hidden');
+        el.classList.add('module-entering');
+        // init textareas inside newly shown module
+        el.querySelectorAll('.sandbox textarea').forEach(ta => autoResize(ta));
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            el.classList.remove('module-entering');
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      }
+
+      // Add "Далее" buttons to each module (except checklist)
+      order.forEach((id, i) => {
+        if (id === 'checklist') return;
+        const el = modules[id];
+        if (!el) return;
+        const body = el.querySelector('.module-body');
+        if (!body) return;
+        const nextId = order[i + 1];
+        if (!nextId) return;
+        const btn = document.createElement('button');
+        btn.className = 'btn-next';
+        btn.innerHTML = nextId === 'checklist'
+          ? 'Посмотреть итог <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>'
+          : 'Далее <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>';
+        btn.addEventListener('click', () => {
+          btn.style.display = 'none';
+          revealModule(nextId);
+        });
+        body.appendChild(btn);
+      });
+    })();
+
+    // ========= SANDBOX ENGINE =========
+    document.querySelectorAll('.sandbox').forEach(sandbox => {
+      const ta = sandbox.querySelector('textarea');
+      const runBtn = sandbox.querySelector('.run-btn');
+      const resetBtn = sandbox.querySelector('.reset-btn');
+      const solutionBtn = sandbox.querySelector('.solution-btn');
+      const out = sandbox.querySelector('.output');
+      const badge = sandbox.querySelector('.status-badge');
+      const init = ta.value;
+      const exp = sandbox.dataset.expected;
+      const solutionCode = sandbox.dataset.solution || '';
+      let vals = [];
+      let solutionVisible = false;
+      try { if (sandbox.dataset.validations) vals = JSON.parse(sandbox.dataset.validations); } catch(e) {}
+
+      // Create solution panel
+      if (solutionBtn && solutionCode) {
+        const panel = document.createElement('div');
+        panel.className = 'solution-panel';
+        panel.innerHTML = '<div class="solution-label">решение</div><pre><code>' + solutionCode.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#10;/g,'\n') + '</code></pre>';
+        sandbox.appendChild(panel);
+
+        solutionBtn.addEventListener('click', () => {
+          solutionVisible = !solutionVisible;
+          panel.classList.toggle('visible', solutionVisible);
+          solutionBtn.style.color = solutionVisible ? '#fbbf24' : '';
+          solutionBtn.style.borderColor = solutionVisible ? 'rgba(234,179,8,0.35)' : '';
+        });
+      }
+
+      const validateOnly = sandbox.hasAttribute('data-validate-only');
+      runBtn.addEventListener('click', async () => {
+        const code = ta.value;
+        let logs = [];
+        const orig = console.log;
+        console.log = (...a) => { logs.push(a.map(x => typeof x === 'object' ? JSON.stringify(x) : String(x)).join(' ')); };
+        try {
+          for (const v of vals) { if (!new RegExp(v.regex).test(code)) throw new Error(v.errorMessage); }
+          if (validateOnly) {
+            out.innerHTML = '<div class="text-cyan-400 text-xs">✓ Все ошибки исправлены</div>';
+            badge.innerHTML = '<span class="text-xs">✓</span>';
+            badge.className = 'status-badge flex items-center gap-1 px-3 py-1 rounded-full border text-xs bg-cyan-500/10 border-cyan-500/40 text-cyan-400';
+            badge.style.display = 'flex';
+          } else {
+            const fn = new (Object.getPrototypeOf(async function(){}).constructor)(code);
+            await fn();
+            if (!logs.length) logs = ['[Выполнено]'];
+            out.innerHTML = logs.map(l => `<div class="text-cyan-400 text-xs">${l}</div>`).join('');
+            let ok = false;
+            if (exp) { if (logs.join('\n').includes(exp)) ok = true; }
+            else if (vals.length) ok = true;
+            badge.innerHTML = ok ? '<span class="text-xs">✓</span>' : '<span class="text-xs">✗</span>';
+            badge.className = 'status-badge flex items-center gap-1 px-3 py-1 rounded-full border text-xs ' + (ok ? 'bg-cyan-500/10 border-cyan-500/40 text-cyan-400' : 'bg-pink-500/10 border-pink-500/40 text-pink-400');
+            badge.style.display = 'flex';
+          }
+        } catch (e) {
+          out.innerHTML = `<div class="text-pink-500 text-xs">${e.message}</div>`;
+          badge.innerHTML = '<span class="text-xs">✗</span>';
+          badge.className = 'status-badge flex items-center gap-1 px-3 py-1 rounded-full border text-xs bg-pink-500/10 border-pink-500/40 text-pink-400';
+          badge.style.display = 'flex';
+        } finally { console.log = orig; }
+      });
+      resetBtn.addEventListener('click', () => {
+        ta.value = init;
+        autoResize(ta);
+        out.innerHTML = '<span class="text-gray-700 italic text-xs">...</span>';
+        badge.style.display = 'none';
+      });
+    });
+  </script>
+<script data-pplx-inline-edit>
+(function(){
+  if(window===window.top)return;
+  function inlineAll(orig,clone){
+    if(orig.nodeType!==1)return;
+    try{
+      var cs=getComputedStyle(orig);
+      var t='';
+      for(var i=0;i<cs.length;i++){t+=cs[i]+':'+cs.getPropertyValue(cs[i])+';';}
+      clone.style.cssText=t;
+    }catch(e){}
+    var oc=orig.children,cc=clone.children;
+    for(var j=0;j<oc.length&&j<cc.length;j++){inlineAll(oc[j],cc[j]);}
+  }
+  function stripExternal(clone){
+    var imgs=clone.querySelectorAll('img');
+    for(var i=0;i<imgs.length;i++){
+      var s=imgs[i].getAttribute('src');
+      if(s&&!s.startsWith('data:'))imgs[i].removeAttribute('src');
+    }
+    var all=clone.querySelectorAll('*');
+    for(var i=0;i<all.length;i++){
+      var st=all[i].style.cssText;
+      if(st&&st.indexOf('url(')>=0){
+        all[i].style.cssText=st.replace(/url\(["']?(?!data:)[^)"']*["']?\)/gi,'none');
+      }
+    }
+  }
+  window.addEventListener('message',function(e){
+    if(!e.data||e.data.type!=='INLINE_EDIT_CAPTURE_REQUEST')return;
+    var scrollX=window.scrollX||window.pageXOffset||0;
+    var scrollY=window.scrollY||window.pageYOffset||0;
+    var w=window.innerWidth,h=window.innerHeight;
+    try{
+      var clone=document.documentElement.cloneNode(true);
+      var rm=clone.querySelectorAll('script,link[rel="stylesheet"],style');
+      for(var i=0;i<rm.length;i++){rm[i].remove();}
+      inlineAll(document.documentElement,clone);
+      stripExternal(clone);
+      var html=new XMLSerializer().serializeToString(clone);
+      var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'">'
+        +'<foreignObject width="100%" height="100%">'
+        +'<div xmlns="http://www.w3.org/1999/xhtml" style="width:'+w+'px;height:'+h+'px;overflow:hidden">'
+        +'<div style="transform:translate(-'+scrollX+'px,-'+scrollY+'px);transform-origin:top left">'
+        +html+'</div></div></foreignObject></svg>';
+      var svgUrl='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+      var img=new Image();
+      img.onload=function(){
+        var c=document.createElement('canvas');c.width=w;c.height=h;
+        c.getContext('2d').drawImage(img,0,0);
+        window.parent.postMessage({type:'INLINE_EDIT_SCREENSHOT_RESULT',dataUrl:c.toDataURL('image/png'),scrollX:scrollX,scrollY:scrollY},'*');
+      };
+      img.onerror=function(){
+        window.parent.postMessage({type:'INLINE_EDIT_SCREENSHOT_RESULT',dataUrl:null,scrollX:scrollX,scrollY:scrollY},'*');
+      };
+      img.src=svgUrl;
+    }catch(err){
+      window.parent.postMessage({type:'INLINE_EDIT_SCREENSHOT_RESULT',dataUrl:null,scrollX:scrollX,scrollY:scrollY},'*');
+    }
+  });
+})();
+</script></body>
+</html>
